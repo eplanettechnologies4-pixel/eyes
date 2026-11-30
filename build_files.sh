@@ -3,7 +3,7 @@ set -e
 
 VENV_DIR="/tmp/vercel-build-venv"
 if command -v uv >/dev/null 2>&1; then
-  uv venv "$VENV_DIR"
+  uv venv --python "$(command -v python3)" "$VENV_DIR"
   uv pip install --python "$VENV_DIR/bin/python" -r requirements.txt
 else
   python3 -m venv "$VENV_DIR"
