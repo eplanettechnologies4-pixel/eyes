@@ -1,0 +1,30 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Follow-ups{% endblock %}
+{% block page_title %}Patient Follow-ups{% endblock %}
+{% block content %}
+<div class="vc-card mb-3">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-4"><input id="fuSearchInput" type="text" class="form-control" placeholder="Search patient or diagnosis..."></div>
+    <div class="col-md-3">
+      <select class="form-select vc-fu-filter" data-filter="status">
+        <option value="">All Statuses</option>
+        <option value="Due Today">Due Today</option>
+        <option value="Overdue">Overdue</option>
+        <option value="Upcoming">Upcoming</option>
+        <option value="Contacted">Contacted</option>
+        <option value="Completed">Completed</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select vc-fu-filter" data-filter="doctor">
+        <option value="">All Doctors</option>
+        {% for d in doctors %}<option value="{{ d.id }}">{{ d.full_name }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="vc-card"><div id="followupsTableContainer"></div></div>
+{% endblock %}
+{% block extra_js %}<script type="module" src="{% static 'js/modules/followups.js' %}"></script>{% endblock %}

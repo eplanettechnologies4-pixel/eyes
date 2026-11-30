@@ -1,0 +1,69 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Reports & Analytics{% endblock %}
+{% block page_title %}Reports &amp; Analytics{% endblock %}
+{% block page_actions %}
+  <div class="btn-group btn-group-sm">
+    <button type="button" class="btn btn-outline-success" id="btnExportCsv">CSV</button>
+    <button type="button" class="btn btn-outline-success" id="btnExportXlsx">Excel</button>
+    <button type="button" class="btn btn-outline-success" id="btnExportPdf">PDF</button>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="vc-card mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small fw-medium">Report Type</label>
+      <select id="repType" class="form-select">
+        <option value="patients" {% if active_tab == 'patients' %}selected{% endif %}>Patients Report</option>
+        <option value="appointments" {% if active_tab == 'appointments' %}selected{% endif %}>Appointments Report</option>
+        <option value="revenue" {% if active_tab == 'revenue' %}selected{% endif %}>Revenue Report</option>
+        <option value="optical" {% if active_tab == 'optical' %}selected{% endif %}>Optical Sales Report</option>
+        <option value="expenses" {% if active_tab == 'expenses' %}selected{% endif %}>Expenses Report</option>
+        <option value="profit-loss" {% if active_tab == 'pnl' %}selected{% endif %}>Profit &amp; Loss</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-medium">Preset</label>
+      <select id="repPreset" class="form-select">
+        <option value="this_month">This Month</option>
+        <option value="today">Today</option>
+        <option value="yesterday">Yesterday</option>
+        <option value="7d">Last 7 Days</option>
+        <option value="last_month">Last Month</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-medium">Doctor (Optional)</label>
+      <select id="repDoctor" class="form-select">
+        <option value="">All Doctors</option>
+        {% for d in doctors %}<option value="{{ d.id }}">{{ d.full_name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button type="button" id="btnRunReport" class="vc-btn vc-btn-primary w-100">Generate Report</button>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="vc-card h-100">
+      <h5 class="fw-semibold mb-3" id="repSummaryTitle">Report Summary</h5>
+      <div id="repSummaryBody" class="small">Loading...</div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="vc-card h-100">
+      <h5 class="fw-semibold mb-3">Visual Breakdown</h5>
+      <div style="height: 280px;"><canvas id="repChartCanvas"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+<script type="module" src="{% static 'js/modules/reports.js' %}"></script>
+{% endblock %}

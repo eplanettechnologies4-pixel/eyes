@@ -1,0 +1,80 @@
+{% extends "layouts/app.html" %}
+{% load static vc_tags %}
+{% block title %}{{ order.order_number }}{% endblock %}
+{% block page_title %}Optical Order {{ order.order_number }} <span class="vc-badge vc-badge-primary ms-2">{{ order.status }}</span>{% endblock %}
+{% block page_actions %}
+  <a href="/optical/orders/{{ order.id }}/print/" target="_blank" class="vc-btn vc-btn-outline vc-btn-sm">Print Receipt</a>
+  {% if order.invoice %}
+    <a href="/billing/invoices/{{ order.invoice.id }}/" class="vc-btn vc-btn-outline vc-btn-sm">View Invoice</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row g-4" id="opticalOrderDetail" data-order-id="{{ order.id }}">
+  <div class="col-lg-8">
+    <div class="vc-card mb-4">
+      <div class="row g-3 small mb-3">
+        <div class="col-md-4"><strong>Patient:</strong> <a href="/patients/{{ order.patient.id }}/">{{ order.patient.full_name }}</a></div>
+        <div class="col-md-4"><strong>Phone:</strong> {{ order.patient.phone }}</div>
+        <div class="col-md-4"><strong>Expected Delivery:</strong> {{ order.expected_delivery|date:"d M Y"|default:"-" }}</div>
+      </div>
+      <table class="table table-bordered small">
+        <thead class="table-light"><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for i in order.items.all %}
+            <tr><td>{{ i.description }}</td><td>{{ i.quantity }}</td><td class="tabular-nums">{{ i.unit_price|pkr }}</td><td class="tabular-nums">{{ i.line_total|pkr }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="d-flex justify-content-end gap-4 small">
+        <div>Subtotal: <strong>{{ order.subtotal|pkr }}</strong></div>
+        <div>Discount: <strong>{{ order.discount|pkr }}</strong></div>
+        <div>Total: <strong class="text-success">{{ order.total|pkr }}</strong></div>
+        <div>Paid: <strong>{{ order.advance_paid|pkr }}</strong></div>
+        <div>Balance: <strong class="text-danger">{{ order.balance|pkr }}</strong></div>
+      </div>
+    </div>
+
+    <div class="vc-card">
+      <h6 class="fw-semibold mb-3">Status History</h6>
+      {% for h in order.status_history.all %}
+        <div class="d-flex justify-content-between small py-2 border-bottom">
+          <div><strong>{{ h.to_status }}</strong> {% if h.from_status %}(from {{ h.from_status }}){% endif %} &mdash; {{ h.note|default:"Status updated" }}</div>
+          <div class="text-muted">{{ h.changed_at|date:"d M Y h:i A" }} by {{ h.changed_by.display_name|default:"System" }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="vc-card mb-4">
+      <h6 class="fw-semibold mb-3">Update Status</h6>
+      <div class="d-grid gap-2">
+        {% for k, v in statuses %}
+          <button type="button" class="vc-btn {% if order.status == k %}vc-btn-primary{% else %}vc-btn-outline{% endif %} vc-btn-sm opt-status-btn" data-status="{{ k }}">{{ v }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if order.balance > 0 %}
+    <div class="vc-card">
+      <h6 class="fw-semibold mb-3">Collect Balance Payment</h6>
+      <form id="optPayForm">
+        <div class="mb-2"><input type="number" step="0.01" max="{{ order.balance }}" min="1" id="optPayAmount" class="form-control" value="{{ order.balance }}"></div>
+        <div class="mb-3">
+          <select id="optPayMethod" class="form-select">
+            <option value="Cash">Cash</option>
+            <option value="Card">Card</option>
+            <option value="JazzCash">JazzCash</option>
+            <option value="Easypaisa">Easypaisa</option>
+          </select>
+        </div>
+        <button type="submit" class="vc-btn vc-btn-primary w-100">Record Payment</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/optical.js' %}"></script>{% endblock %}

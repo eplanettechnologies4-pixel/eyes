@@ -1,0 +1,33 @@
+{% extends "layouts/app.html" %}
+{% load static vc_tags %}
+{% block title %}Billing & Invoices{% endblock %}
+{% block page_title %}Billing &amp; Invoices{% endblock %}
+{% block page_actions %}
+  <a href="/billing/payments/" class="vc-btn vc-btn-outline vc-btn-sm">Payment History</a>
+  {% if request.user|has_perm:"billing:create" %}
+    <a href="/billing/invoices/new/" class="vc-btn vc-btn-primary vc-btn-sm">+ Create Invoice</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="vc-card mb-3">
+  <div class="row g-2">
+    <div class="col-md-4"><input id="invListSearch" type="text" class="form-control" placeholder="Search INV #, patient name, phone..."></div>
+    <div class="col-md-3">
+      <select class="form-select vc-billing-filter" data-filter="status">
+        <option value="">All Statuses</option>
+        {% for k, v in statuses %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select vc-billing-filter" data-filter="doctor">
+        <option value="">All Doctors</option>
+        {% for d in doctors %}<option value="{{ d.id }}">{{ d.full_name }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+<div class="vc-card"><div id="invoicesTableContainer"></div></div>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/billing.js' %}"></script>{% endblock %}

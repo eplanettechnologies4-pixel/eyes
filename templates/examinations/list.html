@@ -1,0 +1,26 @@
+{% extends "layouts/app.html" %}
+{% load static vc_tags %}
+{% block title %}Eye Examinations{% endblock %}
+{% block page_title %}Eye Examinations{% endblock %}
+{% block page_actions %}
+  {% if request.user|has_perm:"examinations:create" %}
+    <a href="/examinations/new/" class="vc-btn vc-btn-primary vc-btn-sm">New Eye Examination</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="vc-card mb-3">
+  <div class="row g-2">
+    <div class="col-md-5"><input id="examSearchInput" type="text" class="form-control" placeholder="Search patient name, VC ID, visit #..."></div>
+    <div class="col-md-4">
+      <select class="form-select vc-exam-filter" data-filter="doctor">
+        <option value="">All Doctors</option>
+        {% for d in doctors %}<option value="{{ d.id }}">{{ d.full_name }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+<div class="vc-card"><div id="examsTableContainer"></div></div>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/examination.js' %}"></script>{% endblock %}

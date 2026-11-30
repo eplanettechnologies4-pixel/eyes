@@ -1,0 +1,119 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}New Optical Order{% endblock %}
+{% block page_title %}Optical Order Wizard{% endblock %}
+{% block page_actions %}<a href="/optical/orders/" class="vc-btn vc-btn-outline vc-btn-sm">Back to Orders</a>{% endblock %}
+
+{% block content %}
+<div class="vc-card mb-3">
+  <div class="d-flex flex-wrap gap-2 small fw-medium">
+    <span class="vc-badge vc-badge-primary">1. Patient &amp; Rx</span>
+    <span class="vc-badge vc-badge-primary">2. Frame &amp; Lenses</span>
+    <span class="vc-badge vc-badge-primary">3. Specs &amp; Extras</span>
+    <span class="vc-badge vc-badge-primary">4. Totals, Advance &amp; Delivery</span>
+  </div>
+</div>
+
+<form id="opticalWizardForm">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="vc-card mb-4">
+        <h5 class="fw-semibold mb-3">Step 1: Patient &amp; Prescription</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Search Patient *</label>
+            <input type="text" id="optPatientSearch" class="form-control" placeholder="Type name, VC ID, phone...">
+            <input type="hidden" name="patient" id="optPatientId" required>
+            <div id="optPatientResults" class="list-group mt-1"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Link Prescription (Optional)</label>
+            <select name="prescription" id="optRxSelect" class="form-select">
+              <option value="">-- Select Patient First --</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="vc-card mb-4">
+        <h5 class="fw-semibold mb-3">Step 2: Select Frame, Lenses &amp; Extras</h5>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Frame</label>
+            <select id="optFrameSelect" class="form-select">
+              <option value="" data-price="0">-- No Frame / Customer Own Frame --</option>
+              {% for f in frames %}
+                <option value="{{ f.id }}" data-price="{{ f.sale_price }}" data-name="{{ f.name }} ({{ f.sku }})">{{ f.name }} ({{ f.sku }}) - PKR {{ f.sale_price }} [Stock: {{ f.stock_quantity }}]</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Lenses</label>
+            <select id="optLensSelect" class="form-select">
+              <option value="" data-price="0">-- Select Lens --</option>
+              {% for l in lenses %}
+                <option value="{{ l.id }}" data-price="{{ l.sale_price }}" data-name="{{ l.name }} ({{ l.sku }})">{{ l.name }} ({{ l.sku }}) - PKR {{ l.sale_price }} [Stock: {{ l.stock_quantity }}]</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Extra Product (Case / Cleaner / Drops)</label>
+            <select id="optExtraSelect" class="form-select">
+              <option value="" data-price="0">-- Optional Extra --</option>
+              {% for x in extras %}
+                <option value="{{ x.id }}" data-price="{{ x.sale_price }}" data-name="{{ x.name }}">{{ x.name }} - PKR {{ x.sale_price }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Expected Delivery Date *</label>
+            <input type="date" name="expected_delivery" class="form-control" value="{{ default_delivery }}" required>
+          </div>
+        </div>
+
+        <h6 class="fw-semibold small mt-3">Lens Fitting Specifications</h6>
+        <div class="row g-2">
+          <div class="col-md-3"><input id="specType" class="form-control form-control-sm" placeholder="Type (Single/Prog)"></div>
+          <div class="col-md-3"><input id="specIndex" class="form-control form-control-sm" placeholder="Index (1.56/1.61)"></div>
+          <div class="col-md-3"><input id="specCoating" class="form-control form-control-sm" placeholder="Coating (Blue Cut/AR)"></div>
+          <div class="col-md-3"><input id="specFitting" class="form-control form-control-sm" placeholder="Fitting Height / PD"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="vc-card">
+        <h5 class="fw-semibold mb-3">Order Summary &amp; Advance</h5>
+        <div class="d-flex justify-content-between mb-2 small"><span>Subtotal</span><strong class="tabular-nums" id="optSubtotal">PKR 0.00</strong></div>
+        <div class="mb-2">
+          <label class="form-label small fw-medium">Discount (PKR)</label>
+          <input type="number" step="0.01" min="0" id="optDiscount" name="discount" class="form-control" value="0">
+        </div>
+        <div class="d-flex justify-content-between mb-3 fs-6"><span>Total</span><strong class="text-success tabular-nums" id="optTotal">PKR 0.00</strong></div>
+        <div class="mb-2">
+          <label class="form-label small fw-medium">Advance Paid (PKR)</label>
+          <input type="number" step="0.01" min="0" id="optAdvance" name="advance_paid" class="form-control" value="0">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-medium">Payment Method</label>
+          <select name="payment_method" class="form-select">
+            <option value="Cash">Cash</option>
+            <option value="Card">Card</option>
+            <option value="JazzCash">JazzCash</option>
+            <option value="Easypaisa">Easypaisa</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
+        </div>
+        <div class="d-flex justify-content-between mb-3 small"><span>Balance Due</span><strong class="text-danger tabular-nums" id="optBalance">PKR 0.00</strong></div>
+        <div class="mb-3">
+          <label class="form-label small fw-medium">Notes</label>
+          <textarea name="notes" rows="2" class="form-control"></textarea>
+        </div>
+        <button type="submit" class="vc-btn vc-btn-primary w-100">Confirm Optical Order</button>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/optical.js' %}"></script>{% endblock %}

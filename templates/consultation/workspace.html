@@ -1,0 +1,143 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Consultation {{ visit.visit_number }}{% endblock %}
+{% block page_title %}Consultation: {{ patient.full_name }} <span class="vc-badge vc-badge-primary ms-2">{{ visit.visit_number }}</span>{% endblock %}
+{% block page_subtitle %}
+  <p class="text-muted small mb-0">{{ visit.doctor.full_name }} &bull; {{ visit.visit_date|date:"d M Y" }} &bull; <span id="autosaveStatus" class="text-success">Autosave active (15s)</span></p>
+{% endblock %}
+{% block page_actions %}
+  <a href="/consultation/{{ visit.id }}/print/" target="_blank" class="vc-btn vc-btn-outline vc-btn-sm">Print Summary</a>
+  {% if visit.status != "Completed" %}
+    <button type="button" id="btnCompleteVisit" class="vc-btn vc-btn-primary vc-btn-sm">Complete Visit &amp; Bill</button>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row g-4" id="consultationWorkspace" data-visit-id="{{ visit.id }}">
+  <!-- LEFT PANEL: Patient Context -->
+  <div class="col-lg-3">
+    {% if medical_history.allergies and medical_history.allergies|lower != "none" %}
+      <div class="alert alert-danger small py-2 mb-3">
+        <strong>Allergies:</strong> {{ medical_history.allergies }}
+      </div>
+    {% endif %}
+    <div class="vc-card mb-3">
+      <h6 class="fw-semibold mb-2">Patient Context</h6>
+      <div class="small">
+        <div><strong>ID:</strong> <a href="/patients/{{ patient.id }}/">{{ patient.patient_id }}</a></div>
+        <div><strong>Gender / Age:</strong> {{ patient.gender }} / {{ patient.age|default:"-" }} yrs</div>
+        <div><strong>Phone:</strong> {{ patient.phone }}</div>
+        <hr class="my-2">
+        <div><strong>Diabetes:</strong> {{ medical_history.diabetes_history|default:"No" }}</div>
+        <div><strong>BP:</strong> {{ medical_history.bp_history|default:"Normal" }}</div>
+        <div><strong>Prev. Surgery:</strong> {{ medical_history.previous_eye_surgery|default:"None" }}</div>
+        <div><strong>Prev. Glasses:</strong> {{ medical_history.previous_glasses|default:"None" }}</div>
+      </div>
+    </div>
+
+    <div class="vc-card">
+      <h6 class="fw-semibold mb-2">Previous Readings</h6>
+      {% for e in prev_exams %}
+        <div class="p-2 rounded-2 bg-light small mb-2">
+          <div class="fw-medium">{{ e.examined_at|date:"d M Y" }}</div>
+          <div>OD: {{ e.od_final_sph|default:"-" }} / {{ e.od_final_cyl|default:"-" }} x {{ e.od_final_axis|default:"-" }}</div>
+          <div>OS: {{ e.os_final_sph|default:"-" }} / {{ e.os_final_cyl|default:"-" }} x {{ e.os_final_axis|default:"-" }}</div>
+          <div>IOP: {{ e.od_iop|default:"-" }} / {{ e.os_iop|default:"-" }} mmHg</div>
+        </div>
+      {% empty %}
+        <p class="small text-muted mb-0">No previous exams.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- CENTER PANEL: Clinical Notes & Diagnoses -->
+  <div class="col-lg-6">
+    <form id="visitNotesForm" class="vc-card">
+      <h5 class="fw-semibold mb-3">Clinical Notes</h5>
+      <div class="mb-3">
+        <label class="form-label small fw-medium">Chief Complaint</label>
+        <textarea name="chief_complaint" rows="2" class="form-control">{{ visit.chief_complaint }}</textarea>
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-md-8">
+          <label class="form-label small fw-medium">Symptoms</label>
+          <input type="text" name="symptoms" class="form-control" value="{{ visit.symptoms }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-medium">Duration</label>
+          <input type="text" name="duration_of_symptoms" class="form-control" placeholder="e.g. 2 weeks" value="{{ visit.duration_of_symptoms }}">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-medium">History of Present Illness</label>
+        <textarea name="history_of_present_illness" rows="2" class="form-control">{{ visit.history_of_present_illness }}</textarea>
+      </div>
+
+      <!-- Diagnoses -->
+      <div class="mb-3">
+        <label class="form-label small fw-medium">Diagnoses (Select &amp; Save)</label>
+        <div class="d-flex gap-2 mb-2">
+          <select id="diagSelect" class="form-select">
+            <option value="">-- Add Diagnosis --</option>
+            {% for d in diagnoses_catalog %}<option value="{{ d.id }}">{{ d.name }} ({{ d.code }})</option>{% endfor %}
+          </select>
+          <button type="button" id="btnAddDiag" class="vc-btn vc-btn-outline vc-btn-sm">Add</button>
+        </div>
+        <div id="visitDiagnosesList" class="d-flex flex-wrap gap-2">
+          {% for vd in visit_diagnoses %}
+            <span class="vc-badge vc-badge-primary" data-diag-id="{{ vd.diagnosis.id }}">
+              {{ vd.diagnosis.name }} {% if vd.is_primary %}(Primary){% endif %}
+              <button type="button" class="btn-close btn-close-sm ms-1" style="font-size:9px;" data-remove-diag></button>
+            </span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small fw-medium">Clinical Examination Summary</label>
+        <textarea name="clinical_notes" rows="2" class="form-control">{{ visit.clinical_notes }}</textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-medium">Treatment Plan</label>
+        <textarea name="treatment_plan" rows="2" class="form-control">{{ visit.treatment_plan }}</textarea>
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Follow-up Date</label>
+          <input type="date" name="follow_up_date" id="visitFollowUpDate" class="form-control" value="{{ visit.follow_up_date|date:'Y-m-d'|default:'' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Doctor Private Notes</label>
+          <input type="text" name="doctor_notes" class="form-control" value="{{ visit.doctor_notes }}">
+        </div>
+      </div>
+      <button type="submit" class="vc-btn vc-btn-primary">Save Draft</button>
+    </form>
+  </div>
+
+  <!-- RIGHT PANEL: Clinical Actions -->
+  <div class="col-lg-3">
+    <div class="vc-card">
+      <h6 class="fw-semibold mb-3">Clinical Actions</h6>
+      <div class="d-grid gap-2">
+        {% if current_exam %}
+          <a href="/examinations/{{ current_exam.id }}/edit/" class="vc-btn vc-btn-outline">Edit Eye Examination</a>
+        {% else %}
+          <a href="/examinations/new/?visit={{ visit.id }}&patient={{ patient.id }}" class="vc-btn vc-btn-primary">Perform Eye Examination</a>
+        {% endif %}
+
+        {% if current_rx %}
+          <a href="/prescriptions/{{ current_rx.id }}/" class="vc-btn vc-btn-outline">View Prescription ({{ current_rx.prescription_number }})</a>
+        {% else %}
+          <a href="/prescriptions/new/?visit={{ visit.id }}&patient={{ patient.id }}" class="vc-btn vc-btn-outline">Create Prescription</a>
+        {% endif %}
+
+        <a href="/optical/orders/new/?patient={{ patient.id }}" class="vc-btn vc-btn-outline">Create Optical Order</a>
+        <a href="/patients/{{ patient.id }}/" class="vc-btn vc-btn-ghost">Full Patient Profile</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/consultation.js' %}"></script>{% endblock %}

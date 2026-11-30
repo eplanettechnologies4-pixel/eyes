@@ -1,0 +1,61 @@
+{% extends "layouts/app.html" %}
+{% load vc_tags %}
+{% block title %}{{ doctor.full_name }}{% endblock %}
+{% block page_title %}{{ doctor.full_name }} <span class="vc-badge vc-badge-primary ms-2">{{ doctor.staff_id }}</span>{% endblock %}
+{% block page_actions %}
+  <a href="/staff/" class="vc-btn vc-btn-outline vc-btn-sm">Back to Staff</a>
+  <button type="button" id="btnToggleAvail" data-doc-id="{{ doctor.id }}" class="vc-btn vc-btn-primary vc-btn-sm">
+    {% if doctor.is_available %}Set Unavailable{% else %}Set Available{% endif %}
+  </button>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="vc-card">
+      <h5 class="fw-semibold mb-3">Weekly OPD Schedule</h5>
+      <table class="table table-sm table-bordered small">
+        <thead class="table-light"><tr><th>Day</th><th>Start</th><th>End</th><th>Slot (mins)</th><th>Working</th></tr></thead>
+        <tbody>
+          {% for s in schedules %}
+            <tr>
+              <td class="fw-medium">{{ s.get_weekday_display }}</td>
+              <td>{{ s.start_time|time:"h:i A" }}</td>
+              <td>{{ s.end_time|time:"h:i A" }}</td>
+              <td>{{ s.slot_minutes }}</td>
+              <td>{% if s.is_working %}<span class="vc-badge vc-badge-success">Open</span>{% else %}<span class="vc-badge vc-badge-muted">Off</span>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">Default 09:00 - 17:00 schedule active.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="vc-card">
+      <h5 class="fw-semibold mb-3">Today's Appointments ({{ appointments_today.count }})</h5>
+      {% for a in appointments_today %}
+        <div class="p-2 border rounded-2 mb-2 d-flex justify-content-between align-items-center small">
+          <div><strong>{{ a.start_time|time:"h:i A" }}</strong> &bull; {{ a.patient.full_name }}</div>
+          <span class="vc-badge vc-badge-primary">{{ a.status }}</span>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No appointments today.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module">
+  import { api } from "/static/js/core/api.js";
+  import { toast } from "/static/js/core/toast.js";
+  document.getElementById("btnToggleAvail")?.addEventListener("click", async (e) => {
+    await api.post(`/api/v1/doctors/${e.target.dataset.docId}/toggle_availability/`, {});
+    toast.success("Availability updated.");
+    window.location.reload();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "layouts/app.html" %}
+{% load static vc_tags %}
+{% block title %}Cash Register{% endblock %}
+{% block page_title %}Cash Register &amp; Day Closing{% endblock %}
+{% block page_subtitle %}<p class="text-muted small mb-0">Daily cash reconciliation for {{ today|date:"d M Y" }}.</p>{% endblock %}
+
+{% block content %}
+{% if not today_day %}
+  <div class="vc-card mb-4" style="max-width: 480px;">
+    <h5 class="fw-semibold mb-2">Open Today's Cash Register</h5>
+    <p class="text-muted small mb-3">Enter the opening cash float in the drawer to begin today's register.</p>
+    <form id="openCashForm">
+      <div class="mb-3"><label class="form-label small fw-medium">Opening Cash (PKR)</label><input type="number" step="0.01" min="0" id="openingCashInput" class="form-control" value="5000.00" required></div>
+      <button type="submit" class="vc-btn vc-btn-primary">Open Cash Register</button>
+    </form>
+  </div>
+{% else %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2"><div class="vc-kpi-card"><div class="small text-muted">Opening Cash</div><div class="fw-bold tabular-nums">{{ today_day.opening_cash|pkr }}</div></div></div>
+    <div class="col-6 col-lg-2"><div class="vc-kpi-card"><div class="small text-muted">Cash Received</div><div class="fw-bold text-success tabular-nums">{{ today_day.total_cash_received|pkr }}</div></div></div>
+    <div class="col-6 col-lg-2"><div class="vc-kpi-card"><div class="small text-muted">Card / Digital</div><div class="fw-bold tabular-nums">{{ today_day.total_card|pkr }} / {{ today_day.total_digital|pkr }}</div></div></div>
+    <div class="col-6 col-lg-2"><div class="vc-kpi-card"><div class="small text-muted">Cash Expenses</div><div class="fw-bold text-danger tabular-nums">{{ today_day.total_expenses|pkr }}</div></div></div>
+    <div class="col-6 col-lg-2"><div class="vc-kpi-card"><div class="small text-muted">Cash Refunds &amp; Dep.</div><div class="fw-bold tabular-nums">{{ today_day.total_refunds|pkr }} / {{ today_day.total_deposits|pkr }}</div></div></div>
+    <div class="col-6 col-lg-2"><div class="vc-kpi-card"><div class="small text-muted">Expected Cash</div><div class="fs-6 fw-bold text-primary tabular-nums">{{ today_day.expected_cash|pkr }}</div></div></div>
+  </div>
+
+  {% if today_day.status == "Open" %}
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="vc-card h-100">
+          <h5 class="fw-semibold mb-3">Record Bank Deposit</h5>
+          <form id="cashDepositForm">
+            <div class="mb-2"><label class="form-label small fw-medium">Amount (PKR)</label><input type="number" step="0.01" min="1" id="depAmount" class="form-control" required></div>
+            <div class="mb-2"><label class="form-label small fw-medium">Bank Name</label><input type="text" id="depBank" class="form-control" value="Meezan Bank" required></div>
+            <div class="mb-3"><label class="form-label small fw-medium">Slip / Reference</label><input type="text" id="depRef" class="form-control"></div>
+            <button type="submit" class="vc-btn vc-btn-outline">Record Deposit</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="vc-card h-100">
+          <h5 class="fw-semibold mb-3">Close Cash Register Day</h5>
+          <form id="closeCashForm">
+            <div class="mb-2"><label class="form-label small fw-medium">Actual Cash Counted (PKR) *</label><input type="number" step="0.01" min="0" id="actualCashInput" class="form-control" value="{{ today_day.expected_cash }}" required></div>
+            <div class="mb-3"><label class="form-label small fw-medium">Closing Notes (Required if discrepancy)</label><textarea id="closingNotesInput" rows="2" class="form-control"></textarea></div>
+            <button type="submit" class="vc-btn vc-btn-primary">Close &amp; Lock Day</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert-success d-flex justify-content-between align-items-center mb-4">
+      <div><strong>Day Closed &amp; Locked:</strong> Actual Cash {{ today_day.actual_cash|pkr }} &bull; Discrepancy {{ today_day.discrepancy|pkr }}</div>
+      <div class="d-flex gap-2">
+        <a href="/cash-register/{{ today_day.id }}/print/" target="_blank" class="vc-btn vc-btn-outline vc-btn-sm">Print Closing Report</a>
+        <button type="button" class="vc-btn vc-btn-outline vc-btn-sm" data-bs-toggle="modal" data-bs-target="#cashAdjModal" data-day-id="{{ today_day.id }}">Authorized Adjustment</button>
+      </div>
+    </div>
+  {% endif %}
+{% endif %}
+
+<div class="vc-card">
+  <h5 class="fw-semibold mb-3">Recent Cash Register Days</h5>
+  <div class="vc-table-wrap">
+    <table class="vc-table">
+      <thead><tr><th>Date</th><th>Opening</th><th>Cash In</th><th>Expenses</th><th>Expected</th><th>Actual</th><th>Diff</th><th>Status</th><th>Report</th></tr></thead>
+      <tbody>
+        {% for d in history %}
+          <tr>
+            <td class="fw-medium">{{ d.date|date:"d M Y" }}</td>
+            <td class="tabular-nums">{{ d.opening_cash|pkr }}</td>
+            <td class="tabular-nums text-success">{{ d.total_cash_received|pkr }}</td>
+            <td class="tabular-nums text-danger">{{ d.total_expenses|pkr }}</td>
+            <td class="tabular-nums fw-medium">{{ d.expected_cash|pkr }}</td>
+            <td class="tabular-nums">{{ d.actual_cash|default:"-"|pkr }}</td>
+            <td class="tabular-nums">{{ d.discrepancy|pkr }}</td>
+            <td><span class="vc-badge {% if d.status == 'Closed' %}vc-badge-muted{% else %}vc-badge-success{% endif %}">{{ d.status }}</span></td>
+            <td><a href="/cash-register/{{ d.id }}/print/" target="_blank" class="vc-btn vc-btn-outline vc-btn-sm">Report</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="9" class="text-center py-4 text-muted">No cash register history yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Closed Day Adjustment Modal -->
+<div class="modal fade" id="cashAdjModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom"><h5 class="modal-title fw-semibold">Authorized Cash Adjustment</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form id="cashAdjForm">
+        <div class="modal-body">
+          <input type="hidden" id="adjDayId" value="{{ today_day.id|default:'' }}">
+          <div class="mb-3"><label class="form-label small fw-medium">Amount (+ or - PKR) *</label><input type="number" step="0.01" id="adjAmount" class="form-control" required></div>
+          <div><label class="form-label small fw-medium">Reason *</label><input type="text" id="adjReason" class="form-control" required></div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="vc-btn vc-btn-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="vc-btn vc-btn-primary">Save Adjustment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/cashregister.js' %}"></script>{% endblock %}

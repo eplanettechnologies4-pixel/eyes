@@ -1,0 +1,61 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Consultations{% endblock %}
+{% block page_title %}Consultations &amp; OPD Visits{% endblock %}
+{% block page_actions %}
+  <button class="vc-btn vc-btn-primary vc-btn-sm" data-bs-toggle="modal" data-bs-target="#newVisitModal">New Consultation</button>
+{% endblock %}
+
+{% block content %}
+<div class="vc-card mb-3">
+  <div class="row g-2">
+    <div class="col-md-4"><input id="visitSearchInput" type="text" class="form-control" placeholder="Search visit #, patient name, complaint..."></div>
+    <div class="col-md-3">
+      <select class="form-select vc-visit-filter" data-filter="status">
+        <option value="">All Statuses</option>
+        <option value="Open">Open</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select vc-visit-filter" data-filter="doctor">
+        <option value="">All Doctors</option>
+        {% for d in doctors %}<option value="{{ d.id }}">{{ d.full_name }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="vc-card"><div id="visitsTableContainer"></div></div>
+
+<div class="modal fade" id="newVisitModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom"><h5 class="modal-title fw-semibold">Start Consultation</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form method="get" action="/consultation/start/">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-medium">Patient *</label>
+            <select name="patient" required class="form-select">
+              {% for p in patients %}<option value="{{ p.id }}">{{ p.patient_id }} - {{ p.full_name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="form-label small fw-medium">Doctor *</label>
+            <select name="doctor" required class="form-select">
+              {% for d in doctors %}<option value="{{ d.id }}">{{ d.full_name }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="vc-btn vc-btn-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="vc-btn vc-btn-primary">Open Workspace</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/consultation.js' %}"></script>{% endblock %}

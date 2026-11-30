@@ -1,0 +1,22 @@
+{% extends "layouts/print.html" %}
+{% block title %}Patient Card - {{ patient.patient_id }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+  <div>
+    <h4 class="fw-bold mb-0" style="color:#16845B;">{{ clinic.name }}</h4>
+    <div class="small text-muted">{{ clinic.address }} &bull; {{ clinic.phone }}</div>
+  </div>
+  <div class="text-end">
+    <div class="fw-bold">PATIENT REGISTRATION CARD</div>
+    <div class="small text-muted">{{ patient.patient_id }}</div>
+  </div>
+</div>
+<div class="row g-3 small">
+  <div class="col-6"><strong>Name:</strong> {{ patient.full_name }}</div>
+  <div class="col-6"><strong>Phone:</strong> {{ patient.phone }}</div>
+  <div class="col-6"><strong>Gender / Age:</strong> {{ patient.gender }} / {{ patient.age|default:"-" }} yrs</div>
+  <div class="col-6"><strong>City:</strong> {{ patient.city }}</div>
+  <div class="col-6"><strong>Registered:</strong> {{ patient.registration_date|date:"d M Y" }}</div>
+  <div class="col-6"><strong>Doctor:</strong> {{ patient.assigned_doctor.full_name|default:"-" }}</div>
+</div>
+{% endblock %}

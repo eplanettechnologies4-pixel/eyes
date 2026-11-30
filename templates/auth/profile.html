@@ -1,0 +1,52 @@
+{% extends "layouts/app.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="vc-card">
+      <h5 class="fw-semibold mb-3">Account Details</h5>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">First Name</label>
+            {{ form.first_name }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Last Name</label>
+            {{ form.last_name }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Email</label>
+            {{ form.email }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Phone</label>
+            {{ form.phone }}
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-medium">Designation</label>
+            {{ form.designation }}
+          </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="vc-btn vc-btn-primary">Save Changes</button>
+          <a href="{% url 'accounts:change_password' %}" class="vc-btn vc-btn-outline">Change Password</a>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="vc-card">
+      <h5 class="fw-semibold mb-3">Role &amp; Clinic</h5>
+      <dl class="row mb-0 small">
+        <dt class="col-4 text-muted">Username</dt><dd class="col-8 fw-medium">{{ request.user.username }}</dd>
+        <dt class="col-4 text-muted">Role</dt><dd class="col-8"><span class="vc-badge vc-badge-primary">{{ request.user.role_name }}</span></dd>
+        <dt class="col-4 text-muted">Clinic</dt><dd class="col-8">{{ request.user.clinic.name|default:"-" }}</dd>
+        <dt class="col-4 text-muted">Last Login IP</dt><dd class="col-8">{{ request.user.last_login_ip|default:"-" }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}

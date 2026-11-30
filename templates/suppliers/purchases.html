@@ -1,0 +1,64 @@
+{% extends "layouts/app.html" %}
+{% load static vc_tags %}
+{% block title %}Purchase Orders{% endblock %}
+{% block page_title %}Purchase Orders{% endblock %}
+{% block page_actions %}
+  {% if request.user|has_perm:"suppliers:create" %}
+    <button class="vc-btn vc-btn-primary vc-btn-sm" data-bs-toggle="modal" data-bs-target="#newPoModal">+ Create Purchase Order</button>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="vc-card mb-3">
+  <div class="row g-2">
+    <div class="col-md-5"><input id="poSearchInput" type="text" class="form-control" placeholder="Search PO # or supplier..."></div>
+    <div class="col-md-3">
+      <select class="form-select vc-po-filter" data-filter="status">
+        <option value="">All Statuses</option>
+        <option value="Draft">Draft</option>
+        <option value="Ordered">Ordered</option>
+        <option value="Partially Received">Partially Received</option>
+        <option value="Received">Received</option>
+      </select>
+    </div>
+  </div>
+</div>
+<div class="vc-card"><div id="poTableContainer"></div></div>
+
+<div class="modal fade" id="newPoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom"><h5 class="modal-title fw-semibold">Create Purchase Order</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form id="newPoForm">
+        <div class="modal-body">
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-medium">Supplier *</label>
+              <select name="supplier" required class="form-select">{% for s in suppliers %}<option value="{{ s.id }}">{{ s.company_name }}</option>{% endfor %}</select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-medium">Expected Arrival</label>
+              <input type="date" name="expected_arrival" class="form-control">
+            </div>
+          </div>
+          <div class="row g-2 align-items-end mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-medium">Product *</label>
+              <select id="poProductSelect" class="form-select">{% for p in products %}<option value="{{ p.id }}" data-cost="{{ p.purchase_price }}">{{ p.sku }} - {{ p.name }}</option>{% endfor %}</select>
+            </div>
+            <div class="col-md-3"><label class="form-label small fw-medium">Qty</label><input type="number" id="poQtyInput" class="form-control" value="10" min="1"></div>
+            <div class="col-md-3"><label class="form-label small fw-medium">Unit Cost</label><input type="number" step="0.01" id="poCostInput" class="form-control" value="500"></div>
+          </div>
+          <div><label class="form-label small fw-medium">Notes</label><input name="notes" class="form-control"></div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="vc-btn vc-btn-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="vc-btn vc-btn-primary">Create PO</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/suppliers.js' %}"></script>{% endblock %}

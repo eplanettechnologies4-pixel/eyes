@@ -1,0 +1,21 @@
+[
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H52.1", "name": "Myopia", "category": "Refractive", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H52.0", "name": "Hyperopia", "category": "Refractive", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H52.2", "name": "Astigmatism", "category": "Refractive", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H52.4", "name": "Presbyopia", "category": "Refractive", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H04.12", "name": "Dry Eye", "category": "Ocular Surface", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H10.1", "name": "Allergic Conjunctivitis", "category": "Ocular Surface", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H10.0", "name": "Bacterial Conjunctivitis", "category": "Ocular Surface", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H25.9", "name": "Cataract", "category": "Lens", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H40.0", "name": "Glaucoma Suspect", "category": "Glaucoma", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H40.1", "name": "Glaucoma", "category": "Glaucoma", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "E11.3", "name": "Diabetic Retinopathy", "category": "Retina", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H11.0", "name": "Pterygium", "category": "Ocular Surface", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H00.1", "name": "Chalazion", "category": "Eyelid", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H00.0", "name": "Stye (Hordeolum)", "category": "Eyelid", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H16.9", "name": "Keratitis", "category": "Cornea", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H53.0", "name": "Amblyopia", "category": "Neuro-Ophthalmology", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H50.9", "name": "Strabismus", "category": "Motility", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "H01.0", "name": "Blepharitis", "category": "Eyelid", "is_active": true}},
+  {"model": "examinations.diagnosiscatalog", "fields": {"code": "Z01.0", "name": "Normal Examination", "category": "General", "is_active": true}}
+]

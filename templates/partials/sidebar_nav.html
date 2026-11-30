@@ -1,0 +1,186 @@
+{% load vc_tags %}
+
+{# MAIN #}
+<div class="vc-nav-group-label">Main</div>
+<div class="vc-nav-divider"></div>
+
+{% if request.user|has_perm:"dashboard:view" %}
+<a href="/" class="vc-nav-item {% nav_active 'dashboard' %}" data-vc-tooltip="Dashboard" aria-current="{% if request.resolver_match.url_name == 'dashboard' %}page{% endif %}">
+  <span class="vc-nav-icon"><i data-lucide="layout-dashboard" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Dashboard</span>
+</a>
+{% endif %}
+
+{% if request.user|has_perm:"patients:view" %}
+<a href="/patients/" class="vc-nav-item {% nav_active 'patient_list' 'patient_create' 'patient_detail' 'patient_edit' %}" data-vc-tooltip="Patients">
+  <span class="vc-nav-icon"><i data-lucide="users" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Patients</span>
+</a>
+{% endif %}
+
+{% if request.user|has_perm:"appointments:view" %}
+<a href="/appointments/" class="vc-nav-item {% nav_active 'appointment_list' 'appointment_calendar' 'appointment_create' %}" data-vc-tooltip="Appointments">
+  <span class="vc-nav-icon"><i data-lucide="calendar-clock" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Appointments</span>
+</a>
+{% endif %}
+
+{% if request.user|has_perm:"queue:view" %}
+<a href="/queue/" class="vc-nav-item {% nav_active 'queue_board' %}" data-vc-tooltip="Patient Queue">
+  <span class="vc-nav-icon"><i data-lucide="list-ordered" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Patient Queue</span>
+</a>
+{% endif %}
+
+{# CLINICAL #}
+{% if request.user|has_perm:"consultation:view" or request.user|has_perm:"examinations:view" or request.user|has_perm:"prescriptions:view" or request.user|has_perm:"followups:view" %}
+<div class="vc-nav-group-label">Clinical</div>
+<div class="vc-nav-divider"></div>
+{% endif %}
+
+{% if request.user|has_perm:"consultation:view" %}
+<a href="/consultation/" class="vc-nav-item {% nav_active 'consultation_list' 'consultation_workspace' %}" data-vc-tooltip="Consultation">
+  <span class="vc-nav-icon"><i data-lucide="stethoscope" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Consultation</span>
+</a>
+{% endif %}
+
+{% if request.user|has_perm:"examinations:view" %}
+<a href="/examinations/" class="vc-nav-item {% nav_active 'examination_list' 'examination_form' 'examination_detail' %}" data-vc-tooltip="Eye Examinations">
+  <span class="vc-nav-icon"><i data-lucide="eye" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Eye Examinations</span>
+</a>
+{% endif %}
+
+{% if request.user|has_perm:"prescriptions:view" %}
+<a href="/prescriptions/" class="vc-nav-item {% nav_active 'prescription_list' 'prescription_form' 'prescription_detail' %}" data-vc-tooltip="Prescriptions">
+  <span class="vc-nav-icon"><i data-lucide="file-text" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Prescriptions</span>
+</a>
+{% endif %}
+
+{% if request.user|has_perm:"patients:view" %}
+<a href="/patients/medical-history/" class="vc-nav-item {% nav_active 'medical_history_directory' %}" data-vc-tooltip="Medical History">
+  <span class="vc-nav-icon"><i data-lucide="clipboard-list" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Medical History</span>
+</a>
+{% endif %}
+
+{% if request.user|has_perm:"followups:view" %}
+<a href="/followups/" class="vc-nav-item {% nav_active 'followup_list' %}" data-vc-tooltip="Follow-ups">
+  <span class="vc-nav-icon"><i data-lucide="repeat" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Follow-ups</span>
+</a>
+{% endif %}
+
+{# OPTICAL #}
+{% if request.user|has_perm:"optical:view" or request.user|has_perm:"inventory:view" or request.user|has_perm:"suppliers:view" %}
+<div class="vc-nav-group-label">Optical</div>
+<div class="vc-nav-divider"></div>
+
+{% if request.user|has_perm:"optical:view" %}
+<button type="button" class="vc-nav-item vc-nav-group-btn" aria-expanded="{% if '/optical' in request.path %}true{% else %}false{% endif %}" aria-controls="vcSubOptical-{{ prefix }}" data-vc-tooltip="Optical Shop">
+  <span class="vc-nav-icon"><i data-lucide="glasses" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Optical Shop</span>
+  <i data-lucide="chevron-down" class="vc-nav-chevron"></i>
+</button>
+<div id="vcSubOptical-{{ prefix }}" class="vc-submenu {% group_open '/optical' %}">
+  <a href="/optical/orders/" class="vc-submenu-link {% nav_active 'optical_order_list' 'optical_order_wizard' 'optical_order_detail' %}">Glasses Orders</a>
+  <a href="/optical/catalog/" class="vc-submenu-link {% nav_active 'optical_catalog' %}">Frames &amp; Lenses</a>
+  <a href="/optical/sales/" class="vc-submenu-link {% nav_active 'optical_sales' %}">Optical Sales</a>
+</div>
+{% endif %}
+
+{% if request.user|has_perm:"inventory:view" %}
+<a href="/inventory/" class="vc-nav-item {% nav_active 'inventory_list' 'inventory_detail' %}" data-vc-tooltip="Inventory">
+  <span class="vc-nav-icon"><i data-lucide="package" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Inventory</span>
+</a>
+{% endif %}
+
+{% if request.user|has_perm:"suppliers:view" %}
+<button type="button" class="vc-nav-item vc-nav-group-btn" aria-expanded="{% if '/suppliers' in request.path %}true{% else %}false{% endif %}" aria-controls="vcSubSuppliers-{{ prefix }}" data-vc-tooltip="Suppliers & Purchases">
+  <span class="vc-nav-icon"><i data-lucide="truck" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Suppliers</span>
+  <i data-lucide="chevron-down" class="vc-nav-chevron"></i>
+</button>
+<div id="vcSubSuppliers-{{ prefix }}" class="vc-submenu {% group_open '/suppliers' %}">
+  <a href="/suppliers/" class="vc-submenu-link {% nav_active 'supplier_list' 'supplier_detail' %}">Suppliers</a>
+  <a href="/suppliers/purchases/" class="vc-submenu-link {% nav_active 'purchase_order_list' 'purchase_order_detail' %}">Purchases</a>
+</div>
+{% endif %}
+{% endif %}
+
+{# FINANCE #}
+{% if request.user|has_perm:"billing:view" or request.user|has_perm:"expenses:view" or request.user|has_perm:"cashregister:view" %}
+<div class="vc-nav-group-label">Finance</div>
+<div class="vc-nav-divider"></div>
+
+{% if request.user|has_perm:"billing:view" %}
+<button type="button" class="vc-nav-item vc-nav-group-btn" aria-expanded="{% if '/billing' in request.path %}true{% else %}false{% endif %}" aria-controls="vcSubBilling-{{ prefix }}" data-vc-tooltip="Billing">
+  <span class="vc-nav-icon"><i data-lucide="receipt" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Billing</span>
+  <i data-lucide="chevron-down" class="vc-nav-chevron"></i>
+</button>
+<div id="vcSubBilling-{{ prefix }}" class="vc-submenu {% group_open '/billing' %}">
+  <a href="/billing/invoices/" class="vc-submenu-link {% nav_active 'invoice_list' 'invoice_create' 'invoice_detail' %}">Billing &amp; Invoices</a>
+  <a href="/billing/payments/" class="vc-submenu-link {% nav_active 'payment_list' %}">Payments</a>
+</div>
+{% endif %}
+
+{% if request.user|has_perm:"expenses:view" %}
+<a href="/expenses/" class="vc-nav-item {% nav_active 'expense_list' %}" data-vc-tooltip="Expenses">
+  <span class="vc-nav-icon"><i data-lucide="wallet" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Expenses</span>
+</a>
+{% endif %}
+
+{% if request.user|has_perm:"cashregister:view" %}
+<a href="/cash-register/" class="vc-nav-item {% nav_active 'cash_register' %}" data-vc-tooltip="Cash Register">
+  <span class="vc-nav-icon"><i data-lucide="landmark" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Cash Register</span>
+</a>
+{% endif %}
+
+{% if request.user|has_perm:"reports:view" %}
+<a href="/reports/?tab=revenue" class="vc-nav-item {% if request.GET.tab == 'revenue' %}is-active{% endif %}" data-vc-tooltip="Financial Reports">
+  <span class="vc-nav-icon"><i data-lucide="trending-up" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Financial Reports</span>
+</a>
+{% endif %}
+{% endif %}
+
+{# MANAGEMENT #}
+<div class="vc-nav-group-label">Management</div>
+<div class="vc-nav-divider"></div>
+
+{% if request.user|has_perm:"staff:view" %}
+<a href="/staff/" class="vc-nav-item {% nav_active 'staff_list' 'doctor_detail' %}" data-vc-tooltip="Doctors & Staff">
+  <span class="vc-nav-icon"><i data-lucide="user-check" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Doctors &amp; Staff</span>
+</a>
+{% endif %}
+
+{% if request.user|has_perm:"reports:view" %}
+<a href="/reports/" class="vc-nav-item {% nav_active 'reports_dashboard' %}" data-vc-tooltip="Reports & Analytics">
+  <span class="vc-nav-icon"><i data-lucide="bar-chart-3" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Reports &amp; Analytics</span>
+</a>
+{% endif %}
+
+{% if request.user|has_perm:"notifications:view" %}
+<a href="/notifications/" class="vc-nav-item {% nav_active 'notification_list' %}" data-vc-tooltip="Notifications">
+  <span class="vc-nav-icon"><i data-lucide="bell" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Notifications</span>
+  {% if unread_notifications_count %}
+    <span class="badge rounded-pill text-bg-danger ms-auto">{{ unread_notifications_count }}</span>
+  {% endif %}
+</a>
+{% endif %}
+
+{% if request.user|has_perm:"settings:view" %}
+<a href="/settings/" class="vc-nav-item {% nav_active 'clinic_settings' %}" data-vc-tooltip="Settings">
+  <span class="vc-nav-icon"><i data-lucide="settings" style="width:19px;height:19px;"></i></span>
+  <span class="vc-nav-label">Settings</span>
+</a>
+{% endif %}

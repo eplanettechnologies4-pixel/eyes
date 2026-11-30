@@ -1,0 +1,26 @@
+{% extends "layouts/app.html" %}
+{% load vc_tags %}
+{% block title %}Optical Sales{% endblock %}
+{% block page_title %}Optical Sales Ledger{% endblock %}
+{% block content %}
+<div class="vc-card">
+  <div class="vc-table-wrap">
+    <table class="vc-table">
+      <thead><tr><th>Order #</th><th>Date</th><th>Patient</th><th>Total</th><th>Advance</th><th>Balance</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for o in orders %}
+          <tr>
+            <td><a href="/optical/orders/{{ o.id }}/" class="fw-semibold text-decoration-none">{{ o.order_number }}</a></td>
+            <td>{{ o.order_date|date:"d M Y" }}</td>
+            <td>{{ o.patient.full_name }}</td>
+            <td class="tabular-nums">{{ o.total|pkr }}</td>
+            <td class="tabular-nums text-success">{{ o.advance_paid|pkr }}</td>
+            <td class="tabular-nums text-danger">{{ o.balance|pkr }}</td>
+            <td><span class="vc-badge vc-badge-primary">{{ o.status }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

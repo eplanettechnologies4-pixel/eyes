@@ -1,0 +1,24 @@
+{% extends "layouts/print.html" %}
+{% load vc_tags %}
+{% block title %}Optical Receipt {{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+  <div><h4 class="fw-bold mb-0" style="color:#16845B;">{{ clinic.name }}</h4><div class="small text-muted">{{ clinic.address }} &bull; {{ clinic.phone }}</div></div>
+  <div class="text-end"><div class="fw-bold">OPTICAL ORDER RECEIPT</div><div class="small">{{ order.order_number }} &bull; {{ order.order_date|date:"d M Y" }}</div></div>
+</div>
+<div class="row g-2 small mb-3">
+  <div class="col-6"><strong>Patient:</strong> {{ order.patient.full_name }} ({{ order.patient.patient_id }})</div>
+  <div class="col-6"><strong>Expected Delivery:</strong> {{ order.expected_delivery|date:"d M Y"|default:"-" }}</div>
+</div>
+<table class="table table-sm table-bordered small">
+  <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+  <tbody>
+    {% for i in order.items.all %}<tr><td>{{ i.description }}</td><td>{{ i.quantity }}</td><td>{{ i.unit_price|pkr }}</td><td>{{ i.line_total|pkr }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+<div class="text-end small">
+  <div>Total: <strong>{{ order.total|pkr }}</strong></div>
+  <div>Advance Paid: <strong>{{ order.advance_paid|pkr }}</strong></div>
+  <div>Balance Due: <strong>{{ order.balance|pkr }}</strong></div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "layouts/print.html" %}
+{% block title %}Consultation Summary - {{ visit.visit_number }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+  <div><h4 class="fw-bold mb-0" style="color:#16845B;">{{ clinic.name }}</h4><div class="small text-muted">{{ clinic.address }} &bull; {{ clinic.phone }}</div></div>
+  <div class="text-end"><div class="fw-bold">CONSULTATION SUMMARY</div><div class="small text-muted">{{ visit.visit_number }} &bull; {{ visit.visit_date|date:"d M Y" }}</div></div>
+</div>
+<div class="row g-2 small mb-3">
+  <div class="col-6"><strong>Patient:</strong> {{ visit.patient.full_name }} ({{ visit.patient.patient_id }})</div>
+  <div class="col-6"><strong>Doctor:</strong> {{ visit.doctor.full_name }}</div>
+</div>
+<div class="small mb-2"><strong>Chief Complaint:</strong> {{ visit.chief_complaint|default:"-" }}</div>
+<div class="small mb-2"><strong>Diagnoses:</strong> {% for d in diagnoses %}{{ d.diagnosis.name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</div>
+<div class="small mb-3"><strong>Treatment Plan:</strong> {{ visit.treatment_plan|default:"-" }}</div>
+{% if exam %}
+<h6 class="fw-bold small border-bottom pb-1">Eye Examination</h6>
+<table class="table table-sm table-bordered small">
+  <thead><tr><th>Eye</th><th>UCVA</th><th>BCVA</th><th>Final SPH / CYL / AXIS / ADD</th><th>IOP</th></tr></thead>
+  <tbody>
+    <tr><td>OD (Right)</td><td>{{ exam.od_ucva_distance|default:"-" }}</td><td>{{ exam.od_bcva|default:"-" }}</td><td>{{ exam.od_final_sph }} / {{ exam.od_final_cyl }} x {{ exam.od_final_axis }} (Add {{ exam.od_final_add|default:"-" }})</td><td>{{ exam.od_iop|default:"-" }} mmHg</td></tr>
+    <tr><td>OS (Left)</td><td>{{ exam.os_ucva_distance|default:"-" }}</td><td>{{ exam.os_bcva|default:"-" }}</td><td>{{ exam.os_final_sph }} / {{ exam.os_final_cyl }} x {{ exam.os_final_axis }} (Add {{ exam.os_final_add|default:"-" }})</td><td>{{ exam.os_iop|default:"-" }} mmHg</td></tr>
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

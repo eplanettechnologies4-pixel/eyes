@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+{% block body %}
+<div class="min-vh-100 d-flex">
+  <!-- Emerald Brand Panel (Left) -->
+  <div class="d-none d-lg-flex flex-column justify-content-between p-5 text-white" style="width: 44%; background: linear-gradient(155deg, #183B2D 0%, #16845B 100%);">
+    <div class="d-flex align-items-center gap-3">
+      <div class="rounded-3 bg-white text-success d-flex align-items-center justify-content-center" style="width:46px;height:46px;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </div>
+      <div>
+        <div class="fs-5 fw-bold">VISIONCARE</div>
+        <div class="small opacity-75">Eye Clinic &amp; Optical ERP</div>
+      </div>
+    </div>
+
+    <div>
+      <h1 class="display-6 fw-semibold mb-3">Connected care from reception to optical delivery.</h1>
+      <p class="opacity-75 mb-4" style="max-width: 440px;">
+        Manage patient registrations, appointments, live OPD queue, eye examinations, prescriptions, optical orders, billing and daily cash closing in one unified platform.
+      </p>
+      <div class="row g-3" style="max-width: 460px;">
+        <div class="col-6">
+          <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.10);">
+            <div class="fw-semibold">Clinical Precision</div>
+            <div class="small opacity-75">OD/OS refraction &amp; IOP history</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.10);">
+            <div class="fw-semibold">Optical &amp; Finance</div>
+            <div class="small opacity-75">PKR billing &amp; day closing</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="small opacity-75">VISIONCARE Healthcare ERP &bull; Pakistan</div>
+  </div>
+
+  <!-- Login Form Panel (Right) -->
+  <div class="flex-grow-1 d-flex align-items-center justify-content-center p-4 bg-white">
+    <div style="width: 100%; max-width: 420px;">
+      <div class="d-lg-none d-flex align-items-center gap-2 mb-4">
+        <div class="vc-brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </div>
+        <span class="fw-bold fs-5">VISIONCARE</span>
+      </div>
+
+      <h2 class="h4 fw-bold mb-1">Welcome back</h2>
+      <p class="text-muted small mb-4">Sign in with your clinic staff credentials to continue.</p>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 small">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        <div class="mb-3">
+          <label for="{{ form.username.id_for_label }}" class="form-label fw-medium small">Username</label>
+          {{ form.username }}
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="{{ form.password.id_for_label }}" class="form-label fw-medium small mb-0">Password</label>
+            <a href="{% url 'accounts:password_reset' %}" class="small text-decoration-none" style="color: var(--vc-primary);">Forgot password?</a>
+          </div>
+          {{ form.password }}
+        </div>
+
+        <div class="form-check mb-4">
+          {{ form.remember_me }}
+          <label class="form-check-label small text-muted" for="{{ form.remember_me.id_for_label }}">Keep me signed in</label>
+        </div>
+
+        <button type="submit" class="vc-btn vc-btn-primary w-100 fw-semibold">Sign In</button>
+      </form>
+
+      {% if APP_MODE == "demo" %}
+      <div class="mt-4 p-3 rounded-3 border bg-light small">
+        <div class="fw-semibold mb-1 text-dark">Demo Credentials (Password: <code>VisionCare@2026</code>)</div>
+        <div class="text-muted">Roles: <code>admin</code>, <code>doctor</code>, <code>reception</code>, <code>optician</code>, <code>accountant</code></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

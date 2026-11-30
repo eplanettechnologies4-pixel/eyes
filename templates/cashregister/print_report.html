@@ -1,0 +1,27 @@
+{% extends "layouts/print.html" %}
+{% load vc_tags %}
+{% block title %}Daily Cash Closing Report{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+  <div><h4 class="fw-bold mb-0" style="color:#16845B;">{{ clinic.name }}</h4><div class="small text-muted">{{ clinic.address }}</div></div>
+  <div class="text-end"><div class="fw-bold">DAILY CASH CLOSING REPORT</div><div class="small">{{ day.date|date:"d M Y" }} &bull; {{ day.status }}</div></div>
+</div>
+<table class="table table-bordered small">
+  <tbody>
+    <tr><td>Opening Cash</td><td class="text-end tabular-nums">{{ day.opening_cash|pkr }}</td></tr>
+    <tr><td>Total Cash Received</td><td class="text-end tabular-nums text-success">+ {{ day.total_cash_received|pkr }}</td></tr>
+    <tr><td>Card Payments (Non-Cash)</td><td class="text-end tabular-nums">{{ day.total_card|pkr }}</td></tr>
+    <tr><td>Digital / Bank Payments (Non-Cash)</td><td class="text-end tabular-nums">{{ day.total_digital|pkr }}</td></tr>
+    <tr><td>Less: Cash Expenses</td><td class="text-end tabular-nums text-danger">- {{ day.total_expenses|pkr }}</td></tr>
+    <tr><td>Less: Cash Refunds</td><td class="text-end tabular-nums text-danger">- {{ day.total_refunds|pkr }}</td></tr>
+    <tr><td>Less: Bank Deposits</td><td class="text-end tabular-nums">- {{ day.total_deposits|pkr }}</td></tr>
+    <tr class="table-light fw-bold"><td>Expected Cash in Drawer</td><td class="text-end tabular-nums">{{ day.expected_cash|pkr }}</td></tr>
+    <tr><td>Actual Cash Counted</td><td class="text-end tabular-nums fw-bold">{{ day.actual_cash|default:"-"|pkr }}</td></tr>
+    <tr><td>Discrepancy</td><td class="text-end tabular-nums">{{ day.discrepancy|pkr }}</td></tr>
+  </tbody>
+</table>
+<div class="small text-muted mt-3">
+  Opened by: {{ day.opened_by.display_name|default:"-" }} &bull; Closed by: {{ day.closed_by.display_name|default:"-" }} ({{ day.closed_at|date:"d M Y h:i A"|default:"Open" }})<br>
+  Notes: {{ day.notes|default:"-" }}
+</div>
+{% endblock %}

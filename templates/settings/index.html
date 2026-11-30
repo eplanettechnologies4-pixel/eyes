@@ -1,0 +1,124 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Clinic &amp; System Settings{% endblock %}
+
+{% block content %}
+<div class="vc-card">
+  <ul class="nav nav-tabs mb-4" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#setClinic" type="button">Clinic &amp; General</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#setBilling" type="button">Billing &amp; Rx</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#setUsers" type="button">Users ({{ users_list.count }})</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#setRoles" type="button">Role Permissions</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#setCatalogs" type="button">Diagnoses &amp; Medicines</button></li>
+  </ul>
+
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="setClinic">
+      <form id="settingsGeneralForm" class="row g-3" style="max-width:760px;">
+        <div class="col-md-6"><label class="form-label small fw-medium">Clinic Name</label><input name="clinic_name" class="form-control" value="{{ clinic.name }}"></div>
+        <div class="col-md-6"><label class="form-label small fw-medium">Phone</label><input name="clinic_phone" class="form-control" value="{{ clinic.phone }}"></div>
+        <div class="col-md-6"><label class="form-label small fw-medium">City</label><input name="clinic_city" class="form-control" value="{{ clinic.city }}"></div>
+        <div class="col-md-6"><label class="form-label small fw-medium">Email</label><input name="clinic_email" class="form-control" value="{{ clinic.email }}"></div>
+        <div class="col-12"><label class="form-label small fw-medium">Address</label><input name="clinic_address" class="form-control" value="{{ clinic.address }}"></div>
+        <div class="col-md-4"><label class="form-label small fw-medium">Patient ID Prefix</label><input name="patient_id_prefix" class="form-control" value="{{ settings_obj.patient_id_prefix }}"></div>
+        <div class="col-md-4"><label class="form-label small fw-medium">Invoice Prefix</label><input name="invoice_prefix" class="form-control" value="{{ settings_obj.invoice_prefix }}"></div>
+        <div class="col-md-4"><label class="form-label small fw-medium">Default Appt (mins)</label><input type="number" name="default_appointment_minutes" class="form-control" value="{{ settings_obj.default_appointment_minutes }}"></div>
+        <div class="col-12"><button type="submit" class="vc-btn vc-btn-primary">Save Clinic Settings</button></div>
+      </form>
+    </div>
+
+    <div class="tab-pane fade" id="setBilling">
+      <form id="settingsBillingForm" class="row g-3" style="max-width:760px;">
+        <div class="col-md-4"><label class="form-label small fw-medium">Default Consultation Fee</label><input type="number" step="0.01" name="default_consultation_fee" class="form-control" value="{{ settings_obj.default_consultation_fee }}"></div>
+        <div class="col-md-4"><label class="form-label small fw-medium">Max Staff Discount (%)</label><input type="number" step="0.01" name="max_discount_percent" class="form-control" value="{{ settings_obj.max_discount_percent }}"></div>
+        <div class="col-md-4"><label class="form-label small fw-medium">Tax (%)</label><input type="number" step="0.01" name="default_tax_percent" class="form-control" value="{{ settings_obj.default_tax_percent }}"></div>
+        <div class="col-md-6">
+          <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="tax_enabled" id="chkTax" {% if settings_obj.tax_enabled %}checked{% endif %}><label class="form-check-label small" for="chkTax">Enable Tax on Invoices</label></div>
+          <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="allow_negative_stock" id="chkNegStock" {% if settings_obj.allow_negative_stock %}checked{% endif %}><label class="form-check-label small" for="chkNegStock">Allow Negative Inventory Stock</label></div>
+        </div>
+        <div class="col-12"><label class="form-label small fw-medium">Prescription Footer</label><textarea name="prescription_footer" rows="2" class="form-control">{{ settings_obj.prescription_footer }}</textarea></div>
+        <div class="col-12"><button type="submit" class="vc-btn vc-btn-primary">Save Billing &amp; Rx Settings</button></div>
+      </form>
+    </div>
+
+    <div class="tab-pane fade" id="setUsers">
+      <div class="d-flex justify-content-end mb-3">
+        <button class="vc-btn vc-btn-primary vc-btn-sm" data-bs-toggle="modal" data-bs-target="#addUserModal">+ Add Staff User</button>
+      </div>
+      <div class="vc-table-wrap">
+        <table class="vc-table">
+          <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Email</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for u in users_list %}
+              <tr>
+                <td class="fw-semibold">{{ u.username }}</td>
+                <td>{{ u.display_name }}</td>
+                <td><span class="vc-badge vc-badge-primary">{{ u.role_name }}</span></td>
+                <td>{{ u.email|default:"-" }}</td>
+                <td><span class="vc-badge {% if u.is_active %}vc-badge-success{% else %}vc-badge-danger{% endif %}">{% if u.is_active %}Active{% else %}Disabled{% endif %}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="setRoles">
+      <div class="d-flex gap-2 align-items-center mb-3">
+        <label class="small fw-medium mb-0">Select Role:</label>
+        <select id="rolePermSelect" class="form-select form-select-sm" style="width:220px;">
+          {% for r in roles %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+        </select>
+        <button type="button" id="btnSaveRolePerms" class="vc-btn vc-btn-primary vc-btn-sm">Save Matrix</button>
+      </div>
+      <div class="vc-table-wrap"><table class="vc-table" id="rolePermTable"><thead><tr><th>Module</th><th>View</th><th>Create</th><th>Edit</th><th>Delete</th><th>Print</th><th>Export</th><th>Discount</th><th>Refund</th><th>Payments</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="tab-pane fade" id="setCatalogs">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <h6 class="fw-semibold mb-2">Diagnoses Catalog ({{ diagnoses.count }})</h6>
+          <div class="small" style="max-height:280px;overflow-y:auto;">
+            {% for d in diagnoses %}<div class="py-1 border-bottom">{{ d.name }} <span class="text-muted">({{ d.code }})</span></div>{% endfor %}
+          </div>
+        </div>
+        <div class="col-md-6">
+          <h6 class="fw-semibold mb-2">Medicine Catalog ({{ medicines.count }})</h6>
+          <div class="small" style="max-height:280px;overflow-y:auto;">
+            {% for m in medicines %}<div class="py-1 border-bottom">{{ m.name }} {{ m.strength }} <span class="text-muted">- {{ m.form }}</span></div>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom"><h5 class="modal-title fw-semibold">Create Staff User</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form id="addUserForm">
+        <div class="modal-body">
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label small fw-medium">Username *</label><input name="username" required class="form-control"></div>
+            <div class="col-6"><label class="form-label small fw-medium">Password *</label><input type="password" name="password" minlength="8" required class="form-control"></div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label small fw-medium">First Name</label><input name="first_name" class="form-control"></div>
+            <div class="col-6"><label class="form-label small fw-medium">Last Name</label><input name="last_name" class="form-control"></div>
+          </div>
+          <div class="mb-2"><label class="form-label small fw-medium">Email</label><input type="email" name="email" class="form-control"></div>
+          <div><label class="form-label small fw-medium">Role *</label><select name="role" class="form-select">{% for r in roles %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select></div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="vc-btn vc-btn-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="vc-btn vc-btn-primary">Create User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/settings.js' %}"></script>{% endblock %}

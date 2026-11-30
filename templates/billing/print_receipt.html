@@ -1,0 +1,25 @@
+{% extends "layouts/print.html" %}
+{% load vc_tags %}
+{% block title %}Receipt {{ payment.receipt_number }}{% endblock %}
+{% block content %}
+<div class="vc-print-sheet-80mm">
+  <div class="text-center border-bottom pb-2 mb-2">
+    <div class="fw-bold fs-6">{{ clinic.name }}</div>
+    <div class="small text-muted">{{ clinic.phone }}</div>
+    <div class="fw-semibold mt-1">PAYMENT RECEIPT</div>
+  </div>
+  <div class="small mb-2">
+    <div><strong>Receipt #:</strong> {{ payment.receipt_number }}</div>
+    <div><strong>Invoice #:</strong> {{ invoice.invoice_number }}</div>
+    <div><strong>Patient:</strong> {{ payment.patient.full_name }}</div>
+    <div><strong>Date:</strong> {{ payment.paid_at|date:"d M Y h:i A" }}</div>
+    <div><strong>Method:</strong> {{ payment.method }}</div>
+  </div>
+  <div class="border-top border-bottom py-2 my-2 d-flex justify-content-between fw-bold">
+    <span>Amount Paid</span>
+    <span>{{ payment.amount|pkr }}</span>
+  </div>
+  <div class="small d-flex justify-content-between"><span>Remaining Balance:</span><span>{{ invoice.balance|pkr }}</span></div>
+  <div class="text-center small text-muted mt-3">Thank you for visiting {{ clinic.name }}.</div>
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Create Prescription{% endblock %}
+{% block page_title %}{% if rx %}Edit {{ rx.prescription_number }}{% else %}Create Prescription{% endif %}{% endblock %}
+{% block page_actions %}
+  <button type="button" id="btnImportLatestExam" class="vc-btn vc-btn-outline vc-btn-sm">Import Latest Examination</button>
+{% endblock %}
+
+{% block content %}
+<form id="rxForm" data-rx-id="{{ rx.id|default:'' }}" data-patient-id="{{ patient.id|default:'' }}">
+  <div class="vc-card mb-4">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label small fw-medium">Patient *</label>
+        {% if patient %}
+          <input type="text" class="form-control bg-light" readonly value="{{ patient.patient_id }} - {{ patient.full_name }}">
+          <input type="hidden" name="patient" id="rxPatientId" value="{{ patient.id }}">
+        {% else %}
+          <input type="text" id="rxPatientSearch" class="form-control" placeholder="Search patient...">
+          <input type="hidden" name="patient" id="rxPatientId" required>
+          <div id="rxPatientResults" class="list-group mt-1"></div>
+        {% endif %}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-medium">Doctor *</label>
+        <select name="doctor" required class="form-select">
+          {% for d in doctors %}<option value="{{ d.id }}" {% if rx.doctor_id == d.id or visit.doctor_id == d.id %}selected{% endif %}>{{ d.full_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-medium">Type</label>
+        <select name="type" class="form-select">
+          <option value="Both" {% if rx.type == 'Both' %}selected{% endif %}>Both</option>
+          <option value="Optical" {% if rx.type == 'Optical' %}selected{% endif %}>Optical</option>
+          <option value="Medicine" {% if rx.type == 'Medicine' %}selected{% endif %}>Medicine</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-medium">Lens Type</label>
+        <select name="lens_type" class="form-select">
+          <option value="Distance" {% if rx.lens_type == 'Distance' %}selected{% endif %}>Distance</option>
+          <option value="Reading" {% if rx.lens_type == 'Reading' %}selected{% endif %}>Reading</option>
+          <option value="Bifocal" {% if rx.lens_type == 'Bifocal' %}selected{% endif %}>Bifocal</option>
+          <option value="Progressive" {% if rx.lens_type == 'Progressive' %}selected{% endif %}>Progressive</option>
+        </select>
+      </div>
+    </div>
+    <input type="hidden" name="visit" value="{% if visit %}{{ visit.id }}{% elif rx and rx.visit_id %}{{ rx.visit_id }}{% endif %}">
+  </div>
+
+  <!-- Optical Power -->
+  <div class="vc-card mb-4">
+    <h5 class="fw-semibold mb-3">Optical Prescription</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle small">
+        <thead class="table-light"><tr><th>Eye</th><th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th><th>PRISM</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="fw-semibold">OD (Right)</td>
+            <td><input name="od_sph" class="form-control form-control-sm" value="{% if rx %}{{ rx.od_sph }}{% elif latest_exam %}{{ latest_exam.od_final_sph }}{% endif %}"></td>
+            <td><input name="od_cyl" class="form-control form-control-sm" value="{% if rx %}{{ rx.od_cyl }}{% elif latest_exam %}{{ latest_exam.od_final_cyl }}{% endif %}"></td>
+            <td><input name="od_axis" class="form-control form-control-sm" value="{% if rx %}{{ rx.od_axis }}{% elif latest_exam %}{{ latest_exam.od_final_axis }}{% endif %}"></td>
+            <td><input name="od_add" class="form-control form-control-sm" value="{% if rx %}{{ rx.od_add }}{% elif latest_exam %}{{ latest_exam.od_final_add }}{% endif %}"></td>
+            <td><input name="od_prism" class="form-control form-control-sm" value="{{ rx.od_prism|default:'' }}"></td>
+          </tr>
+          <tr>
+            <td class="fw-semibold">OS (Left)</td>
+            <td><input name="os_sph" class="form-control form-control-sm" value="{% if rx %}{{ rx.os_sph }}{% elif latest_exam %}{{ latest_exam.os_final_sph }}{% endif %}"></td>
+            <td><input name="os_cyl" class="form-control form-control-sm" value="{% if rx %}{{ rx.os_cyl }}{% elif latest_exam %}{{ latest_exam.os_final_cyl }}{% endif %}"></td>
+            <td><input name="os_axis" class="form-control form-control-sm" value="{% if rx %}{{ rx.os_axis }}{% elif latest_exam %}{{ latest_exam.os_final_axis }}{% endif %}"></td>
+            <td><input name="os_add" class="form-control form-control-sm" value="{% if rx %}{{ rx.os_add }}{% elif latest_exam %}{{ latest_exam.os_final_add }}{% endif %}"></td>
+            <td><input name="os_prism" class="form-control form-control-sm" value="{{ rx.os_prism|default:'' }}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="row g-3 mt-1">
+      <div class="col-md-2"><label class="form-label small fw-medium">PD Distance</label><input name="pd_distance" class="form-control" value="{% if rx %}{{ rx.pd_distance }}{% elif latest_exam %}{{ latest_exam.pd_distance }}{% endif %}"></div>
+      <div class="col-md-2"><label class="form-label small fw-medium">PD Near</label><input name="pd_near" class="form-control" value="{% if rx %}{{ rx.pd_near }}{% elif latest_exam %}{{ latest_exam.pd_near }}{% endif %}"></div>
+      <div class="col-md-4"><label class="form-label small fw-medium">Lens Recommendation</label><input name="lens_recommendation" class="form-control" placeholder="e.g. Blue Cut Anti-Reflective 1.61" value="{{ rx.lens_recommendation|default:'' }}"></div>
+      <div class="col-md-4"><label class="form-label small fw-medium">Frame Recommendation</label><input name="frame_recommendation" class="form-control" value="{{ rx.frame_recommendation|default:'' }}"></div>
+    </div>
+  </div>
+
+  <!-- Medicines -->
+  <div class="vc-card mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-semibold mb-0">Medicine Prescription</h5>
+      <button type="button" id="btnAddMedRow" class="vc-btn vc-btn-outline vc-btn-sm">+ Add Medicine</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle small" id="rxMedTable">
+        <thead class="table-light"><tr><th>Medicine</th><th>Strength</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Instructions</th><th>Qty</th><th></th></tr></thead>
+        <tbody id="rxMedBody">
+          {% for item in rx.items.all %}
+            <tr>
+              <td><input class="form-control form-control-sm med-name" value="{{ item.medicine_name }}"></td>
+              <td><input class="form-control form-control-sm med-strength" value="{{ item.strength }}"></td>
+              <td><input class="form-control form-control-sm med-dosage" value="{{ item.dosage }}"></td>
+              <td><input class="form-control form-control-sm med-freq" value="{{ item.frequency }}"></td>
+              <td><input class="form-control form-control-sm med-dur" value="{{ item.duration }}"></td>
+              <td><input class="form-control form-control-sm med-inst" value="{{ item.instructions }}"></td>
+              <td><input type="number" class="form-control form-control-sm med-qty" style="width:64px;" value="{{ item.quantity }}"></td>
+              <td><button type="button" class="btn btn-sm btn-outline-danger remove-med">&times;</button></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <datalist id="rxMedicineCatalogList">
+      {% for m in medicines %}
+        <option value="{{ m.name }}" data-strength="{{ m.strength }}" data-dosage="{{ m.default_dosage }}">{{ m.name }} ({{ m.strength }}) - {{ m.form }}</option>
+      {% endfor %}
+    </datalist>
+    <div class="mt-2 d-flex flex-wrap gap-1 align-items-center">
+      <span class="small text-muted me-1">Quick instructions:</span>
+      <button type="button" class="btn btn-light btn-sm border rx-chip">1 drop in both eyes 3 times daily</button>
+      <button type="button" class="btn btn-light btn-sm border rx-chip">Apply ointment at bedtime</button>
+      <button type="button" class="btn btn-light btn-sm border rx-chip">Wear glasses constantly</button>
+    </div>
+  </div>
+
+  <div class="vc-card mb-4">
+    <div class="row g-3">
+      <div class="col-md-8"><label class="form-label small fw-medium">General Instructions</label><textarea name="instructions" id="rxInstructions" rows="2" class="form-control">{{ rx.instructions|default:'' }}</textarea></div>
+      <div class="col-md-4"><label class="form-label small fw-medium">Follow-up Date</label><input type="date" name="follow_up_date" class="form-control" value="{{ rx.follow_up_date|date:'Y-m-d'|default:'' }}"></div>
+    </div>
+  </div>
+
+  <button type="submit" class="vc-btn vc-btn-primary">Save Prescription</button>
+</form>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/prescriptions.js' %}"></script>{% endblock %}

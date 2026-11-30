@@ -1,0 +1,37 @@
+{% extends "layouts/app.html" %}
+{% load static vc_tags %}
+{% block title %}Optical Orders{% endblock %}
+{% block page_title %}Optical Shop &amp; Glasses Orders{% endblock %}
+{% block page_actions %}
+  <a href="/optical/catalog/" class="vc-btn vc-btn-outline vc-btn-sm">Frames &amp; Lenses</a>
+  {% if request.user|has_perm:"optical:create" %}
+    <a href="/optical/orders/new/" class="vc-btn vc-btn-primary vc-btn-sm">New Optical Order</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-2"><div class="vc-kpi-card"><div class="small text-muted">Today's Sales</div><div class="fw-bold text-success tabular-nums">{{ today_sales|pkr }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="vc-kpi-card"><div class="small text-muted">Total Orders</div><div class="fs-5 fw-bold tabular-nums">{{ total_orders }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="vc-kpi-card"><div class="small text-muted">Pending</div><div class="fs-5 fw-bold text-warning tabular-nums">{{ pending_orders }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="vc-kpi-card"><div class="small text-muted">Ready for Delivery</div><div class="fs-5 fw-bold text-primary tabular-nums">{{ ready_orders }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="vc-kpi-card"><div class="small text-muted">Frames in Stock</div><div class="fs-5 fw-bold tabular-nums">{{ frames_stock }}</div></div></div>
+  <div class="col-6 col-lg-2"><div class="vc-kpi-card"><div class="small text-muted">Low Stock SKUs</div><div class="fs-5 fw-bold text-danger tabular-nums">{{ low_stock_count }}</div></div></div>
+</div>
+
+<div class="vc-card mb-3">
+  <div class="row g-2">
+    <div class="col-md-5"><input id="optSearchInput" type="text" class="form-control" placeholder="Search order #, patient name, phone..."></div>
+    <div class="col-md-3">
+      <select class="form-select vc-opt-filter" data-filter="status">
+        <option value="">All Statuses</option>
+        {% for k, v in statuses %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="vc-card"><div id="opticalOrdersTableContainer"></div></div>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/optical.js' %}"></script>{% endblock %}

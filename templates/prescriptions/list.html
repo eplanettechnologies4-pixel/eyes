@@ -1,0 +1,34 @@
+{% extends "layouts/app.html" %}
+{% load static vc_tags %}
+{% block title %}Prescriptions{% endblock %}
+{% block page_title %}Optical &amp; Medicine Prescriptions{% endblock %}
+{% block page_actions %}
+  {% if request.user|has_perm:"prescriptions:create" %}
+    <a href="/prescriptions/new/" class="vc-btn vc-btn-primary vc-btn-sm">Create Prescription</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="vc-card mb-3">
+  <div class="row g-2">
+    <div class="col-md-4"><input id="rxSearchInput" type="text" class="form-control" placeholder="Search RX #, patient name, VC ID..."></div>
+    <div class="col-md-3">
+      <select class="form-select vc-rx-filter" data-filter="type">
+        <option value="">All Types</option>
+        <option value="Optical">Optical</option>
+        <option value="Medicine">Medicine</option>
+        <option value="Both">Both</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select vc-rx-filter" data-filter="doctor">
+        <option value="">All Doctors</option>
+        {% for d in doctors %}<option value="{{ d.id }}">{{ d.full_name }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+<div class="vc-card"><div id="rxTableContainer"></div></div>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/prescriptions.js' %}"></script>{% endblock %}

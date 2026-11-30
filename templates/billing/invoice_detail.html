@@ -1,0 +1,85 @@
+{% extends "layouts/app.html" %}
+{% load static vc_tags %}
+{% block title %}{{ invoice.invoice_number }}{% endblock %}
+{% block page_title %}Invoice {{ invoice.invoice_number }} <span class="vc-badge vc-badge-primary ms-2">{{ invoice.status }}</span>{% endblock %}
+{% block page_actions %}
+  <a href="/billing/invoices/{{ invoice.id }}/print/" target="_blank" class="vc-btn vc-btn-outline vc-btn-sm">Print Invoice</a>
+  <a href="/billing/invoices/{{ invoice.id }}/print/?pdf=1" class="vc-btn vc-btn-outline vc-btn-sm">Download PDF</a>
+  {% if invoice.status != "Cancelled" and invoice.paid_amount == 0 %}
+    <button type="button" id="btnCancelInvoice" data-id="{{ invoice.id }}" class="vc-btn vc-btn-danger vc-btn-sm">Cancel Invoice</button>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row g-4" id="invoiceDetailPage" data-invoice-id="{{ invoice.id }}">
+  <div class="col-lg-8">
+    <div class="vc-card mb-4">
+      <div class="row g-2 small mb-3">
+        <div class="col-md-4"><strong>Patient:</strong> <a href="/patients/{{ invoice.patient.id }}/">{{ invoice.patient.full_name }} ({{ invoice.patient.patient_id }})</a></div>
+        <div class="col-md-4"><strong>Doctor:</strong> {{ invoice.doctor.full_name|default:"-" }}</div>
+        <div class="col-md-4"><strong>Date:</strong> {{ invoice.invoice_date|date:"d M Y" }}</div>
+      </div>
+      <table class="table table-bordered small">
+        <thead class="table-light"><tr><th>Category</th><th>Description</th><th>Qty</th><th>Unit Price</th><th>Disc</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for i in invoice.items.all %}
+            <tr><td>{{ i.category }}</td><td>{{ i.description }}</td><td>{{ i.quantity }}</td><td class="tabular-nums">{{ i.unit_price|pkr }}</td><td class="tabular-nums">{{ i.discount|pkr }}</td><td class="tabular-nums fw-medium">{{ i.line_total|pkr }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="d-flex flex-wrap justify-content-end gap-4 small">
+        <div>Subtotal: <strong>{{ invoice.subtotal|pkr }}</strong></div>
+        <div>Discount: <strong>{{ invoice.discount_amount|pkr }}</strong></div>
+        <div>Tax: <strong>{{ invoice.tax_amount|pkr }}</strong></div>
+        <div>Grand Total: <strong class="text-success">{{ invoice.grand_total|pkr }}</strong></div>
+        <div>Paid: <strong>{{ invoice.paid_amount|pkr }}</strong></div>
+        <div>Balance: <strong class="text-danger">{{ invoice.balance|pkr }}</strong></div>
+      </div>
+    </div>
+
+    <div class="vc-card">
+      <h5 class="fw-semibold mb-3">Payment History</h5>
+      <div class="vc-table-wrap">
+        <table class="vc-table">
+          <thead><tr><th>Receipt #</th><th>Date</th><th>Method</th><th>Reference</th><th>Amount</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for p in invoice.payments.all %}
+              <tr>
+                <td class="fw-semibold">{{ p.receipt_number }}</td>
+                <td class="small">{{ p.paid_at|date:"d M Y h:i A" }}</td>
+                <td>{{ p.method }}</td>
+                <td class="small">{{ p.reference_no|default:"-" }}</td>
+                <td class="tabular-nums fw-semibold text-success">{{ p.amount|pkr }}</td>
+                <td>
+                  <a href="/billing/payments/{{ p.id }}/print/" target="_blank" class="vc-btn vc-btn-outline vc-btn-sm">Receipt</a>
+                  {% if request.user|has_perm:"billing:refund" %}
+                    <button type="button" class="vc-btn vc-btn-ghost vc-btn-sm text-danger btn-refund-pay" data-pay-id="{{ p.id }}" data-amt="{{ p.amount }}">Refund</button>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-center py-3 text-muted">No payments recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    {% if invoice.balance > 0 and invoice.status != "Cancelled" %}
+    <div class="vc-card">
+      <h5 class="fw-semibold mb-3">Add Payment</h5>
+      <form id="invoicePayForm">
+        <div class="mb-3"><label class="form-label small fw-medium">Amount (PKR)</label><input type="number" step="0.01" min="1" max="{{ invoice.balance }}" id="invDetPayAmount" class="form-control" value="{{ invoice.balance }}" required></div>
+        <div class="mb-3"><label class="form-label small fw-medium">Payment Method</label><select id="invDetPayMethod" class="form-select">{% for k, v in methods %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+        <div class="mb-3"><label class="form-label small fw-medium">Reference #</label><input type="text" id="invDetPayRef" class="form-control"></div>
+        <button type="submit" class="vc-btn vc-btn-primary w-100">Record Payment</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/billing.js' %}"></script>{% endblock %}

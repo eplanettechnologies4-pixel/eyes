@@ -1,0 +1,73 @@
+<!-- Desktop Hover-Expandable Sidebar -->
+<aside id="vcSidebar" class="vc-sidebar vc-sidebar-desktop no-print" role="navigation" aria-label="Main">
+  <div class="vc-sidebar-header">
+    <a href="/" class="vc-brand">
+      <span class="vc-brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </span>
+      <span class="vc-brand-text">
+        <span class="d-block fw-bold" style="font-size:15px; letter-spacing:-0.02em;">VISIONCARE</span>
+        <span class="d-block text-muted" style="font-size:11px;">Clinic Management ERP</span>
+      </span>
+    </a>
+    <button id="vcSidebarPinBtn" type="button" class="vc-pin-btn" title="Pin / Unpin Sidebar" aria-label="Pin sidebar" aria-pressed="false">
+      <i data-lucide="pin" style="width:16px;height:16px;"></i>
+    </button>
+  </div>
+
+  <nav class="vc-sidebar-nav">
+    {% include "partials/sidebar_nav.html" with prefix="desktop" %}
+  </nav>
+
+  <div class="vc-sidebar-footer">
+    <div class="vc-user-avatar">{{ request.user.initials }}</div>
+    <div class="vc-user-meta">
+      <div class="fw-semibold text-truncate" style="font-size:13px;">{{ request.user.display_name }}</div>
+      <div class="text-muted text-truncate" style="font-size:11px;">{{ request.user.role_name }}</div>
+    </div>
+    <form method="post" action="{% url 'accounts:logout' %}" class="vc-user-meta flex-grow-0">
+      {% csrf_token %}
+      <button type="submit" class="vc-btn vc-btn-ghost vc-btn-sm p-1" title="Logout" aria-label="Logout">
+        <i data-lucide="log-out" style="width:16px;height:16px;"></i>
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Mobile Offcanvas Sidebar -->
+<div class="offcanvas offcanvas-start vc-sidebar-mobile no-print" tabindex="-1" id="vcMobileSidebar" aria-label="Mobile Navigation" style="width:272px;">
+  <div class="vc-sidebar-header">
+    <a href="/" class="vc-brand">
+      <span class="vc-brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </span>
+      <span class="vc-brand-text">
+        <span class="d-block fw-bold" style="font-size:15px;">VISIONCARE</span>
+        <span class="d-block text-muted" style="font-size:11px;">Clinic Management ERP</span>
+      </span>
+    </a>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <nav class="vc-sidebar-nav">
+    {% include "partials/sidebar_nav.html" with prefix="mobile" %}
+  </nav>
+  <div class="vc-sidebar-footer">
+    <div class="vc-user-avatar">{{ request.user.initials }}</div>
+    <div class="vc-user-meta">
+      <div class="fw-semibold text-truncate" style="font-size:13px;">{{ request.user.display_name }}</div>
+      <div class="text-muted text-truncate" style="font-size:11px;">{{ request.user.role_name }}</div>
+    </div>
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="vc-btn vc-btn-ghost vc-btn-sm p-1" title="Logout">
+        <i data-lucide="log-out" style="width:16px;height:16px;"></i>
+      </button>
+    </form>
+  </div>
+</div>

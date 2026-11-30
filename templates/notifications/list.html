@@ -1,0 +1,12 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications Center{% endblock %}
+{% block page_actions %}
+  <button type="button" id="btnMarkAllRead" class="vc-btn vc-btn-outline vc-btn-sm">Mark All Read</button>
+{% endblock %}
+
+{% block content %}
+<div class="vc-card"><div id="notificationsList">Loading notifications...</div></div>
+{% endblock %}
+{% block extra_js %}<script type="module" src="{% static 'js/modules/notifications.js' %}"></script>{% endblock %}

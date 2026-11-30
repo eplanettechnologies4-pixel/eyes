@@ -1,0 +1,36 @@
+{% extends "layouts/app.html" %}
+{% load vc_tags %}
+{% block title %}{{ supplier.company_name }}{% endblock %}
+{% block page_title %}{{ supplier.company_name }} <span class="vc-badge vc-badge-primary ms-2">{{ supplier.supplier_code }}</span>{% endblock %}
+{% block page_actions %}<a href="/suppliers/" class="vc-btn vc-btn-outline vc-btn-sm">Back to Suppliers</a>{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="vc-kpi-card"><div class="small text-muted">Total Purchases</div><div class="fs-5 fw-bold tabular-nums">{{ supplier.total_purchases|pkr }}</div></div></div>
+  <div class="col-md-4"><div class="vc-kpi-card"><div class="small text-muted">Total Paid</div><div class="fs-5 fw-bold text-success tabular-nums">{{ supplier.total_paid|pkr }}</div></div></div>
+  <div class="col-md-4"><div class="vc-kpi-card"><div class="small text-muted">Outstanding Payable</div><div class="fs-5 fw-bold text-danger tabular-nums">{{ supplier.outstanding_payable|pkr }}</div></div></div>
+</div>
+
+<div class="vc-card">
+  <h5 class="fw-semibold mb-3">Purchase Orders</h5>
+  <div class="vc-table-wrap">
+    <table class="vc-table">
+      <thead><tr><th>PO #</th><th>Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for po in pos %}
+          <tr>
+            <td><a href="/suppliers/purchases/{{ po.id }}/" class="fw-semibold text-decoration-none">{{ po.po_number }}</a></td>
+            <td>{{ po.order_date|date:"d M Y" }}</td>
+            <td class="tabular-nums">{{ po.total|pkr }}</td>
+            <td class="tabular-nums">{{ po.paid_amount|pkr }}</td>
+            <td class="tabular-nums text-danger">{{ po.balance|pkr }}</td>
+            <td><span class="vc-badge vc-badge-primary">{{ po.status }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center py-4 text-muted">No purchase orders yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "layouts/print.html" %}
+{% block title %}Appointment Slip{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+  <div>
+    <h4 class="fw-bold mb-0" style="color:#16845B;">{{ clinic.name }}</h4>
+    <div class="small text-muted">{{ clinic.address }} &bull; {{ clinic.phone }}</div>
+  </div>
+  <div class="text-end"><div class="fw-bold">APPOINTMENT SLIP</div><div class="small text-muted">{{ appointment.status }}</div></div>
+</div>
+<div class="row g-3 small">
+  <div class="col-6"><strong>Patient:</strong> {{ appointment.patient.full_name }} ({{ appointment.patient.patient_id }})</div>
+  <div class="col-6"><strong>Doctor:</strong> {{ appointment.doctor.full_name }}</div>
+  <div class="col-6"><strong>Date &amp; Time:</strong> {{ appointment.date|date:"d M Y" }} at {{ appointment.start_time|time:"h:i A" }}</div>
+  <div class="col-6"><strong>Type:</strong> {{ appointment.appointment_type }}</div>
+</div>
+{% endblock %}

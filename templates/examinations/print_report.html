@@ -1,0 +1,22 @@
+{% extends "layouts/print.html" %}
+{% block title %}Eye Examination Report{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+  <div><h4 class="fw-bold mb-0" style="color:#16845B;">{{ clinic.name }}</h4><div class="small text-muted">{{ clinic.address }} &bull; {{ clinic.phone }}</div></div>
+  <div class="text-end"><div class="fw-bold">EYE EXAMINATION REPORT</div><div class="small text-muted">{{ exam.examined_at|date:"d M Y h:i A" }}</div></div>
+</div>
+<div class="row g-2 small mb-3">
+  <div class="col-6"><strong>Patient:</strong> {{ exam.patient.full_name }} ({{ exam.patient.patient_id }})</div>
+  <div class="col-6"><strong>Doctor:</strong> {{ exam.doctor.full_name }}</div>
+</div>
+<table class="table table-bordered small">
+  <thead class="table-light"><tr><th>Measurement</th><th>OD (Right)</th><th>OS (Left)</th></tr></thead>
+  <tbody>
+    <tr><td>UCVA Distance</td><td>{{ exam.od_ucva_distance|default:"-" }}</td><td>{{ exam.os_ucva_distance|default:"-" }}</td></tr>
+    <tr><td>BCVA</td><td>{{ exam.od_bcva|default:"-" }}</td><td>{{ exam.os_bcva|default:"-" }}</td></tr>
+    <tr><td>Final Refraction</td><td>{{ exam.od_final_sph }} / {{ exam.od_final_cyl }} x {{ exam.od_final_axis }} (Add {{ exam.od_final_add|default:"-" }})</td><td>{{ exam.os_final_sph }} / {{ exam.os_final_cyl }} x {{ exam.os_final_axis }} (Add {{ exam.os_final_add|default:"-" }})</td></tr>
+    <tr><td>IOP ({{ exam.iop_method }})</td><td>{{ exam.od_iop|default:"-" }} mmHg</td><td>{{ exam.os_iop|default:"-" }} mmHg</td></tr>
+    <tr><td>Slit Lamp / Fundus</td><td>{{ exam.od_slit_lamp|default:"-" }} / {{ exam.od_fundus|default:"-" }}</td><td>{{ exam.os_slit_lamp|default:"-" }} / {{ exam.os_fundus|default:"-" }}</td></tr>
+  </tbody>
+</table>
+{% endblock %}

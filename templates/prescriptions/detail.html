@@ -1,0 +1,48 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}{{ rx.prescription_number }}{% endblock %}
+{% block page_title %}Prescription {{ rx.prescription_number }}{% endblock %}
+{% block page_actions %}
+  <a href="/prescriptions/{{ rx.id }}/edit/" class="vc-btn vc-btn-outline vc-btn-sm">Edit</a>
+  <a href="/prescriptions/{{ rx.id }}/print/" target="_blank" class="vc-btn vc-btn-outline vc-btn-sm">Print</a>
+  <a href="/prescriptions/{{ rx.id }}/print/?pdf=1" class="vc-btn vc-btn-outline vc-btn-sm">Download PDF</a>
+  <button type="button" id="btnSendToOptical" data-rx-id="{{ rx.id }}" class="vc-btn vc-btn-primary vc-btn-sm">Send to Optical Order</button>
+{% endblock %}
+
+{% block content %}
+<div class="vc-card mb-4">
+  <div class="row g-3 small mb-3">
+    <div class="col-md-4"><strong>Patient:</strong> <a href="/patients/{{ rx.patient.id }}/">{{ rx.patient.full_name }} ({{ rx.patient.patient_id }})</a></div>
+    <div class="col-md-4"><strong>Doctor:</strong> {{ rx.doctor.full_name }}</div>
+    <div class="col-md-4"><strong>Date:</strong> {{ rx.signed_at|date:"d M Y" }} &bull; <strong>Type:</strong> {{ rx.type }}</div>
+  </div>
+
+  {% if rx.type != "Medicine" %}
+    <h6 class="fw-semibold">Optical Rx ({{ rx.lens_type }})</h6>
+    <table class="table table-bordered small mb-3">
+      <thead class="table-light"><tr><th>Eye</th><th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th><th>PRISM</th></tr></thead>
+      <tbody>
+        <tr><td>OD</td><td>{{ rx.od_sph|default:"-" }}</td><td>{{ rx.od_cyl|default:"-" }}</td><td>{{ rx.od_axis|default:"-" }}</td><td>{{ rx.od_add|default:"-" }}</td><td>{{ rx.od_prism|default:"-" }}</td></tr>
+        <tr><td>OS</td><td>{{ rx.os_sph|default:"-" }}</td><td>{{ rx.os_cyl|default:"-" }}</td><td>{{ rx.os_axis|default:"-" }}</td><td>{{ rx.os_add|default:"-" }}</td><td>{{ rx.os_prism|default:"-" }}</td></tr>
+      </tbody>
+    </table>
+    <div class="small text-muted mb-3">PD Distance: {{ rx.pd_distance|default:"-" }} | PD Near: {{ rx.pd_near|default:"-" }} | Lens: {{ rx.lens_recommendation|default:"-" }}</div>
+  {% endif %}
+
+  {% if rx.items.exists %}
+    <h6 class="fw-semibold">Medicines</h6>
+    <table class="table table-bordered small">
+      <thead class="table-light"><tr><th>Medicine</th><th>Strength</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Qty</th></tr></thead>
+      <tbody>
+        {% for item in rx.items.all %}
+          <tr><td>{{ item.medicine_name }}</td><td>{{ item.strength }}</td><td>{{ item.dosage }}</td><td>{{ item.frequency }}</td><td>{{ item.duration }}</td><td>{{ item.quantity }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  <div class="small"><strong>Instructions:</strong> {{ rx.instructions|default:"-" }}</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/prescriptions.js' %}"></script>{% endblock %}

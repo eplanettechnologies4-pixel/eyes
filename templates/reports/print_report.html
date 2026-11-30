@@ -1,0 +1,16 @@
+{% extends "layouts/print.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+  <div><h4 class="fw-bold mb-0" style="color:#16845B;">{{ clinic.name }}</h4><div class="small text-muted">{{ clinic.address }}</div></div>
+  <div class="text-end"><div class="fw-bold">{{ title|upper }}</div></div>
+</div>
+<table class="table table-sm table-bordered small">
+  <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

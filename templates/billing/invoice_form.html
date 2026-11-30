@@ -1,0 +1,78 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Create Invoice{% endblock %}
+{% block page_title %}Create Invoice{% endblock %}
+{% block page_actions %}<a href="/billing/invoices/" class="vc-btn vc-btn-outline vc-btn-sm">Back to Invoices</a>{% endblock %}
+
+{% block content %}
+<form id="invoiceCreateForm" data-tax-enabled="{{ settings.tax_enabled|yesno:'1,0' }}" data-tax-pct="{{ settings.default_tax_percent }}">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="vc-card mb-4">
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Patient *</label>
+            <input type="text" id="invPatientSearch" class="form-control" placeholder="Search patient name / ID / phone...">
+            <input type="hidden" name="patient" id="invPatientId" required>
+            <div id="invPatientResults" class="list-group mt-1"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Doctor (Optional)</label>
+            <select name="doctor" class="form-select">
+              <option value="">-- Select Doctor --</option>
+              {% for d in doctors %}<option value="{{ d.id }}">{{ d.full_name }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="fw-semibold mb-0">Line Items</h6>
+          <button type="button" id="btnAddInvRow" class="vc-btn vc-btn-outline vc-btn-sm">+ Add Line</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle small">
+            <thead class="table-light"><tr><th>Category</th><th>Description</th><th>Qty</th><th>Unit Price</th><th>Discount</th><th>Total</th><th></th></tr></thead>
+            <tbody id="invItemsBody">
+              <tr>
+                <td><select class="form-select form-select-sm inv-cat">{% for k, v in categories %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></td>
+                <td><input class="form-control form-control-sm inv-desc" value="Ophthalmology Consultation" required></td>
+                <td><input type="number" class="form-control form-control-sm inv-qty" style="width:65px;" value="1" min="1"></td>
+                <td><input type="number" step="0.01" class="form-control form-control-sm inv-price" style="width:105px;" value="{{ settings.default_consultation_fee }}"></td>
+                <td><input type="number" step="0.01" class="form-control form-control-sm inv-disc" style="width:90px;" value="0"></td>
+                <td class="tabular-nums fw-semibold inv-line-total">{{ settings.default_consultation_fee }}</td>
+                <td><button type="button" class="btn btn-sm btn-outline-danger remove-inv-row">&times;</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="vc-card">
+        <h5 class="fw-semibold mb-3">Summary &amp; Payment</h5>
+        <div class="d-flex justify-content-between small mb-2"><span>Subtotal</span><strong class="tabular-nums" id="invSubDisp">PKR 0.00</strong></div>
+        <div class="mb-2">
+          <label class="form-label small fw-medium">Invoice Discount (PKR)</label>
+          <input type="number" step="0.01" min="0" id="invDiscAmount" class="form-control" value="0">
+        </div>
+        <div class="d-flex justify-content-between small mb-2"><span>Tax</span><strong class="tabular-nums" id="invTaxDisp">PKR 0.00</strong></div>
+        <div class="d-flex justify-content-between fs-6 mb-3"><span>Grand Total</span><strong class="text-success tabular-nums" id="invGrandDisp">PKR 0.00</strong></div>
+        <hr>
+        <div class="mb-2">
+          <label class="form-label small fw-medium">Initial Payment (PKR)</label>
+          <input type="number" step="0.01" min="0" id="invPayAmount" class="form-control" value="0">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-medium">Method</label>
+          <select id="invPayMethod" class="form-select">{% for k, v in methods %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+        </div>
+        <div class="mb-3"><label class="form-label small fw-medium">Notes</label><textarea name="notes" rows="2" class="form-control"></textarea></div>
+        <button type="submit" class="vc-btn vc-btn-primary w-100">Save Invoice</button>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/billing.js' %}"></script>{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "layouts/print.html" %}
+{% load vc_tags %}
+{% block title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+  <div><h4 class="fw-bold mb-0" style="color:#16845B;">{{ clinic.name }}</h4><div class="small text-muted">{{ clinic.address }} &bull; {{ clinic.phone }}</div></div>
+  <div class="text-end"><div class="fw-bold">INVOICE</div><div class="small">{{ invoice.invoice_number }} &bull; {{ invoice.invoice_date|date:"d M Y" }}</div></div>
+</div>
+<div class="row g-2 small mb-3">
+  <div class="col-6"><strong>Patient:</strong> {{ invoice.patient.full_name }} ({{ invoice.patient.patient_id }})</div>
+  <div class="col-6"><strong>Phone:</strong> {{ invoice.patient.phone }}</div>
+</div>
+<table class="table table-sm table-bordered small">
+  <thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Disc</th><th>Total</th></tr></thead>
+  <tbody>
+    {% for i in invoice.items.all %}<tr><td>{{ i.description }}</td><td>{{ i.quantity }}</td><td>{{ i.unit_price|pkr }}</td><td>{{ i.discount|pkr }}</td><td>{{ i.line_total|pkr }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+<div class="text-end small mt-3">
+  <div>Subtotal: {{ invoice.subtotal|pkr }}</div>
+  <div>Discount: {{ invoice.discount_amount|pkr }}</div>
+  <div>Grand Total: <strong>{{ invoice.grand_total|pkr }}</strong></div>
+  <div>Paid: {{ invoice.paid_amount|pkr }}</div>
+  <div>Balance Due: <strong>{{ invoice.balance|pkr }}</strong></div>
+</div>
+{% endblock %}

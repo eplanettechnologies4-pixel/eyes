@@ -1,0 +1,50 @@
+{% extends "layouts/app.html" %}
+{% load static vc_tags %}
+{% block title %}{{ po.po_number }}{% endblock %}
+{% block page_title %}Purchase Order {{ po.po_number }} <span class="vc-badge vc-badge-primary ms-2">{{ po.status }}</span>{% endblock %}
+{% block page_actions %}
+  <a href="/suppliers/purchases/" class="vc-btn vc-btn-outline vc-btn-sm">Back to POs</a>
+  {% if po.status == "Draft" %}
+    <button type="button" id="btnPlacePo" data-po-id="{{ po.id }}" class="vc-btn vc-btn-outline vc-btn-sm">Mark Ordered</button>
+  {% endif %}
+  {% if po.status != "Received" and po.status != "Cancelled" %}
+    <button type="button" id="btnReceivePo" data-po-id="{{ po.id }}" class="vc-btn vc-btn-primary vc-btn-sm">Receive All Remaining Stock</button>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="vc-card">
+      <div class="small mb-3"><strong>Supplier:</strong> <a href="/suppliers/{{ po.supplier.id }}/">{{ po.supplier.company_name }}</a> &bull; <strong>Order Date:</strong> {{ po.order_date|date:"d M Y" }}</div>
+      <table class="table table-bordered small">
+        <thead class="table-light"><tr><th>Product</th><th>Ordered</th><th>Received</th><th>Unit Cost</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for i in po.items.all %}
+            <tr><td>{{ i.product.name }}</td><td>{{ i.quantity }}</td><td>{{ i.received_quantity }}</td><td class="tabular-nums">{{ i.unit_cost|pkr }}</td><td class="tabular-nums">{{ i.line_total|pkr }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="d-flex justify-content-end gap-4 small">
+        <div>Total: <strong>{{ po.total|pkr }}</strong></div>
+        <div>Paid: <strong class="text-success">{{ po.paid_amount|pkr }}</strong></div>
+        <div>Balance: <strong class="text-danger">{{ po.balance|pkr }}</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    {% if po.balance > 0 %}
+    <div class="vc-card">
+      <h6 class="fw-semibold mb-3">Record Supplier Payment</h6>
+      <form id="poPayForm" data-po-id="{{ po.id }}">
+        <div class="mb-2"><input type="number" step="0.01" id="poPayAmount" class="form-control" value="{{ po.balance }}"></div>
+        <div class="mb-3"><select id="poPayMethod" class="form-select"><option value="Bank Transfer">Bank Transfer</option><option value="Cash">Cash</option><option value="Cheque">Cheque</option></select></div>
+        <button type="submit" class="vc-btn vc-btn-primary w-100">Record Payment</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/suppliers.js' %}"></script>{% endblock %}

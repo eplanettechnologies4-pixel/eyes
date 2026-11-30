@@ -1,0 +1,131 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Eye Examination{% endblock %}
+{% block page_title %}Clinical Eye Examination (OD / OS){% endblock %}
+{% block page_subtitle %}<p class="text-muted small mb-0">Press Tab to navigate across eyes &bull; Ctrl+S to save</p>{% endblock %}
+{% block page_actions %}
+  {% if prev_exam %}
+    <button type="button" id="btnCopyPreviousExam" class="vc-btn vc-btn-outline vc-btn-sm">Copy Previous</button>
+  {% endif %}
+  <button type="button" id="btnResetExam" class="vc-btn vc-btn-ghost vc-btn-sm">Reset</button>
+{% endblock %}
+
+{% block content %}
+<form id="examForm" data-exam-id="{{ exam.id|default:'' }}" data-patient-id="{{ patient.id|default:'' }}">
+  <div class="vc-card mb-4">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label small fw-medium">Patient *</label>
+        {% if patient %}
+          <input type="text" class="form-control bg-light" readonly value="{{ patient.patient_id }} - {{ patient.full_name }}">
+          <input type="hidden" name="patient" value="{{ patient.id }}">
+        {% else %}
+          <input type="text" id="examPatientSearch" class="form-control" placeholder="Search patient...">
+          <input type="hidden" name="patient" id="examPatientId" required>
+          <div id="examPatientResults" class="list-group mt-1"></div>
+        {% endif %}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-medium">Doctor *</label>
+        <select name="doctor" required class="form-select">
+          {% for d in doctors %}<option value="{{ d.id }}" {% if exam.doctor_id == d.id or visit.doctor_id == d.id %}selected{% endif %}>{{ d.full_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-medium">Visit</label>
+        <input type="hidden" name="visit" value="{% if visit %}{{ visit.id }}{% elif exam and exam.visit_id %}{{ exam.visit_id }}{% endif %}">
+        <input type="text" class="form-control bg-light" readonly value="{% if visit %}{{ visit.visit_number }}{% elif exam and exam.visit %}{{ exam.visit.visit_number }}{% else %}Direct Exam{% endif %}">
+      </div>
+    </div>
+  </div>
+
+  <!-- A. Visual Acuity & B. Refraction -->
+  <div class="vc-card mb-4">
+    <h5 class="fw-semibold mb-3">A. Visual Acuity &amp; B. Refraction</h5>
+    <div id="examValidationWarn" class="alert alert-warning d-none small py-2"></div>
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle small">
+        <thead class="table-light">
+          <tr>
+            <th style="width:18%;">Parameter</th>
+            <th style="width:30%;">OD (Right Eye)</th>
+            <th style="width:30%;">OS (Left Eye)</th>
+            <th style="width:22%;">Previous Reading</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="fw-medium">UCVA Distance</td><td><input name="od_ucva_distance" class="form-control form-control-sm" value="{{ exam.od_ucva_distance|default:'' }}" placeholder="6/6, 6/12..."></td><td><input name="os_ucva_distance" class="form-control form-control-sm" value="{{ exam.os_ucva_distance|default:'' }}"></td><td class="text-muted">{{ prev_exam.od_ucva_distance|default:"-" }} / {{ prev_exam.os_ucva_distance|default:"-" }}</td></tr>
+          <tr><td class="fw-medium">CVA Distance</td><td><input name="od_cva_distance" class="form-control form-control-sm" value="{{ exam.od_cva_distance|default:'' }}"></td><td><input name="os_cva_distance" class="form-control form-control-sm" value="{{ exam.os_cva_distance|default:'' }}"></td><td class="text-muted">{{ prev_exam.od_cva_distance|default:"-" }} / {{ prev_exam.os_cva_distance|default:"-" }}</td></tr>
+          <tr><td class="fw-medium">Near Vision</td><td><input name="od_near_vision" class="form-control form-control-sm" value="{{ exam.od_near_vision|default:'' }}" placeholder="N6, N8"></td><td><input name="os_near_vision" class="form-control form-control-sm" value="{{ exam.os_near_vision|default:'' }}"></td><td class="text-muted">{{ prev_exam.od_near_vision|default:"-" }} / {{ prev_exam.os_near_vision|default:"-" }}</td></tr>
+          <tr><td class="fw-medium">Pinhole</td><td><input name="od_pinhole" class="form-control form-control-sm" value="{{ exam.od_pinhole|default:'' }}"></td><td><input name="os_pinhole" class="form-control form-control-sm" value="{{ exam.os_pinhole|default:'' }}"></td><td class="text-muted">{{ prev_exam.od_pinhole|default:"-" }} / {{ prev_exam.os_pinhole|default:"-" }}</td></tr>
+          <tr><td class="fw-medium">BCVA</td><td><input name="od_bcva" class="form-control form-control-sm" value="{{ exam.od_bcva|default:'' }}"></td><td><input name="os_bcva" class="form-control form-control-sm" value="{{ exam.os_bcva|default:'' }}"></td><td class="text-muted">{{ prev_exam.od_bcva|default:"-" }} / {{ prev_exam.os_bcva|default:"-" }}</td></tr>
+          <tr class="table-light"><td colspan="4" class="fw-semibold">Auto-Refraction (SPH / CYL / AXIS)</td></tr>
+          <tr>
+            <td>Auto-Refraction</td>
+            <td><div class="d-flex gap-1"><input name="od_ar_sph" class="form-control form-control-sm" placeholder="SPH" value="{{ exam.od_ar_sph|default:'' }}"><input name="od_ar_cyl" class="form-control form-control-sm" placeholder="CYL" value="{{ exam.od_ar_cyl|default:'' }}"><input name="od_ar_axis" class="form-control form-control-sm" placeholder="AXIS" value="{{ exam.od_ar_axis|default:'' }}"></div></td>
+            <td><div class="d-flex gap-1"><input name="os_ar_sph" class="form-control form-control-sm" placeholder="SPH" value="{{ exam.os_ar_sph|default:'' }}"><input name="os_ar_cyl" class="form-control form-control-sm" placeholder="CYL" value="{{ exam.os_ar_cyl|default:'' }}"><input name="os_ar_axis" class="form-control form-control-sm" placeholder="AXIS" value="{{ exam.os_ar_axis|default:'' }}"></div></td>
+            <td class="text-muted">{{ prev_exam.od_ar_sph|default:"-" }} / {{ prev_exam.os_ar_sph|default:"-" }}</td>
+          </tr>
+          <tr>
+            <td>Subjective Refraction</td>
+            <td><div class="d-flex gap-1"><input name="od_sr_sph" class="form-control form-control-sm" placeholder="SPH" value="{{ exam.od_sr_sph|default:'' }}"><input name="od_sr_cyl" class="form-control form-control-sm" placeholder="CYL" value="{{ exam.od_sr_cyl|default:'' }}"><input name="od_sr_axis" class="form-control form-control-sm" placeholder="AXIS" value="{{ exam.od_sr_axis|default:'' }}"></div></td>
+            <td><div class="d-flex gap-1"><input name="os_sr_sph" class="form-control form-control-sm" placeholder="SPH" value="{{ exam.os_sr_sph|default:'' }}"><input name="os_sr_cyl" class="form-control form-control-sm" placeholder="CYL" value="{{ exam.os_sr_cyl|default:'' }}"><input name="os_sr_axis" class="form-control form-control-sm" placeholder="AXIS" value="{{ exam.os_sr_axis|default:'' }}"></div></td>
+            <td class="text-muted">{{ prev_exam.od_sr_sph|default:"-" }} / {{ prev_exam.os_sr_sph|default:"-" }}</td>
+          </tr>
+          <tr class="table-success-subtle">
+            <td class="fw-bold">Final Prescription</td>
+            <td><div class="d-flex gap-1"><input name="od_final_sph" data-rx-sph class="form-control form-control-sm" placeholder="SPH" value="{{ exam.od_final_sph|default:'' }}"><input name="od_final_cyl" class="form-control form-control-sm" placeholder="CYL" value="{{ exam.od_final_cyl|default:'' }}"><input name="od_final_axis" data-rx-axis class="form-control form-control-sm" placeholder="AXIS" value="{{ exam.od_final_axis|default:'' }}"><input name="od_final_add" class="form-control form-control-sm" placeholder="ADD" value="{{ exam.od_final_add|default:'' }}"></div></td>
+            <td><div class="d-flex gap-1"><input name="os_final_sph" data-rx-sph class="form-control form-control-sm" placeholder="SPH" value="{{ exam.os_final_sph|default:'' }}"><input name="os_final_cyl" class="form-control form-control-sm" placeholder="CYL" value="{{ exam.os_final_cyl|default:'' }}"><input name="os_final_axis" data-rx-axis class="form-control form-control-sm" placeholder="AXIS" value="{{ exam.os_final_axis|default:'' }}"><input name="os_final_add" class="form-control form-control-sm" placeholder="ADD" value="{{ exam.os_final_add|default:'' }}"></div></td>
+            <td class="text-muted">{{ prev_exam.od_final_sph|default:"-" }} | {{ prev_exam.os_final_sph|default:"-" }}</td>
+          </tr>
+          <tr>
+            <td class="fw-medium">Pupillary Distance (PD)</td>
+            <td><input name="pd_distance" class="form-control form-control-sm" placeholder="Distance PD (mm)" value="{{ exam.pd_distance|default:'' }}"></td>
+            <td><input name="pd_near" class="form-control form-control-sm" placeholder="Near PD (mm)" value="{{ exam.pd_near|default:'' }}"></td>
+            <td class="text-muted">{{ prev_exam.pd_distance|default:"-" }} / {{ prev_exam.pd_near|default:"-" }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- C. Eye Pressure (IOP) -->
+  <div class="vc-card mb-4">
+    <h5 class="fw-semibold mb-3">C. Intraocular Pressure (IOP)</h5>
+    <div class="row g-3">
+      <div class="col-md-3"><label class="form-label small fw-medium">OD IOP (mmHg)</label><input type="number" step="0.1" data-iop name="od_iop" class="form-control" value="{{ exam.od_iop|default:'' }}"></div>
+      <div class="col-md-3"><label class="form-label small fw-medium">OS IOP (mmHg)</label><input type="number" step="0.1" data-iop name="os_iop" class="form-control" value="{{ exam.os_iop|default:'' }}"></div>
+      <div class="col-md-3">
+        <label class="form-label small fw-medium">Method</label>
+        <select name="iop_method" class="form-select">{% for k, v in iop_methods %}<option value="{{ k }}" {% if exam.iop_method == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+      </div>
+      <div class="col-md-3"><label class="form-label small fw-medium">Time</label><input type="time" name="iop_time" class="form-control" value="{{ exam.iop_time|time:'H:i'|default:'' }}"></div>
+    </div>
+  </div>
+
+  <!-- D. Clinical Examination -->
+  <div class="vc-card mb-4">
+    <h5 class="fw-semibold mb-3">D. Slit Lamp &amp; Fundus Findings</h5>
+    <div class="row g-3 small">
+      <div class="col-md-6"><label class="form-label fw-medium">OD Cornea</label><input name="od_cornea" class="form-control" value="{{ exam.od_cornea|default:'' }}"></div>
+      <div class="col-md-6"><label class="form-label fw-medium">OS Cornea</label><input name="os_cornea" class="form-control" value="{{ exam.os_cornea|default:'' }}"></div>
+      <div class="col-md-6"><label class="form-label fw-medium">OD Slit Lamp / Anterior</label><input name="od_slit_lamp" class="form-control" value="{{ exam.od_slit_lamp|default:'' }}"></div>
+      <div class="col-md-6"><label class="form-label fw-medium">OS Slit Lamp / Anterior</label><input name="os_slit_lamp" class="form-control" value="{{ exam.os_slit_lamp|default:'' }}"></div>
+      <div class="col-md-6"><label class="form-label fw-medium">OD Lens</label><input name="od_lens" class="form-control" value="{{ exam.od_lens|default:'' }}"></div>
+      <div class="col-md-6"><label class="form-label fw-medium">OS Lens</label><input name="os_lens" class="form-control" value="{{ exam.os_lens|default:'' }}"></div>
+      <div class="col-md-6"><label class="form-label fw-medium">OD Fundus / Retina</label><input name="od_fundus" class="form-control" value="{{ exam.od_fundus|default:'' }}"></div>
+      <div class="col-md-6"><label class="form-label fw-medium">OS Fundus / Retina</label><input name="os_fundus" class="form-control" value="{{ exam.os_fundus|default:'' }}"></div>
+      <div class="col-md-6"><label class="form-label fw-medium">OD Optic Nerve</label><input name="od_optic_nerve" class="form-control" value="{{ exam.od_optic_nerve|default:'' }}"></div>
+      <div class="col-md-6"><label class="form-label fw-medium">OS Optic Nerve</label><input name="os_optic_nerve" class="form-control" value="{{ exam.os_optic_nerve|default:'' }}"></div>
+      <div class="col-12"><label class="form-label fw-medium">Examination Notes</label><textarea name="notes" rows="2" class="form-control">{{ exam.notes|default:'' }}</textarea></div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <button type="submit" class="vc-btn vc-btn-primary">Save Examination</button>
+    <button type="button" id="btnSaveAndRx" class="vc-btn vc-btn-outline">Save &amp; Create Prescription</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/examination.js' %}"></script>{% endblock %}

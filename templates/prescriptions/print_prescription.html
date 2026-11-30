@@ -1,0 +1,47 @@
+{% extends "layouts/print.html" %}
+{% block title %}Prescription {{ rx.prescription_number }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+  <div>
+    <h4 class="fw-bold mb-0" style="color:#16845B;">{{ clinic.name }}</h4>
+    <div class="small text-muted">{{ clinic.address }} &bull; {{ clinic.phone }}</div>
+  </div>
+  <div class="text-end">
+    <div class="fw-bold">{{ rx.doctor.full_name }}</div>
+    <div class="small text-muted">{{ rx.doctor.qualifications }}</div>
+    <div class="small"><strong>RX:</strong> {{ rx.prescription_number }}</div>
+  </div>
+</div>
+<div class="row g-2 small mb-3 bg-light p-2 rounded">
+  <div class="col-6"><strong>Patient:</strong> {{ rx.patient.full_name }} ({{ rx.patient.patient_id }})</div>
+  <div class="col-3"><strong>Age/Sex:</strong> {{ rx.patient.age|default:"-" }} / {{ rx.patient.gender }}</div>
+  <div class="col-3"><strong>Date:</strong> {{ rx.signed_at|date:"d M Y" }}</div>
+</div>
+{% if rx.type != "Medicine" %}
+<h6 class="fw-bold small">Optical Prescription ({{ rx.lens_type }})</h6>
+<table class="table table-sm table-bordered small mb-3">
+  <thead class="table-light"><tr><th>Eye</th><th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th><th>PRISM</th></tr></thead>
+  <tbody>
+    <tr><td>OD (Right)</td><td>{{ rx.od_sph|default:"-" }}</td><td>{{ rx.od_cyl|default:"-" }}</td><td>{{ rx.od_axis|default:"-" }}</td><td>{{ rx.od_add|default:"-" }}</td><td>{{ rx.od_prism|default:"-" }}</td></tr>
+    <tr><td>OS (Left)</td><td>{{ rx.os_sph|default:"-" }}</td><td>{{ rx.os_cyl|default:"-" }}</td><td>{{ rx.os_axis|default:"-" }}</td><td>{{ rx.os_add|default:"-" }}</td><td>{{ rx.os_prism|default:"-" }}</td></tr>
+  </tbody>
+</table>
+<div class="small mb-3">PD Distance: {{ rx.pd_distance|default:"-" }} mm &bull; PD Near: {{ rx.pd_near|default:"-" }} mm &bull; Lens: {{ rx.lens_recommendation|default:"-" }}</div>
+{% endif %}
+{% if rx.items.exists %}
+<h6 class="fw-bold small">Medicines (Rx)</h6>
+<table class="table table-sm table-bordered small mb-3">
+  <thead><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Qty</th></tr></thead>
+  <tbody>
+    {% for i in rx.items.all %}
+      <tr><td>{{ i.medicine_name }} {{ i.strength }}</td><td>{{ i.dosage }}</td><td>{{ i.frequency }}</td><td>{{ i.duration }}</td><td>{{ i.quantity }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<div class="small mb-4"><strong>Instructions:</strong> {{ rx.instructions|default:"-" }} {% if rx.follow_up_date %}<br><strong>Next Follow-up:</strong> {{ rx.follow_up_date|date:"d M Y" }}{% endif %}</div>
+<div class="d-flex justify-content-between pt-4 mt-4 border-top small text-muted">
+  <div>{{ settings.prescription_footer }}</div>
+  <div class="text-end">_______________________<br>Doctor Signature</div>
+</div>
+{% endblock %}

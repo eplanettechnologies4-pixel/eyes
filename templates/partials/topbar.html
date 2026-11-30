@@ -1,0 +1,66 @@
+{% load vc_tags %}
+<header class="vc-topbar no-print">
+  <div class="d-flex align-items-center gap-2">
+    <button class="vc-btn vc-btn-ghost vc-btn-sm d-lg-none p-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#vcMobileSidebar" aria-label="Open menu">
+      <i data-lucide="menu" style="width:20px;height:20px;"></i>
+    </button>
+    <nav aria-label="breadcrumb" class="d-none d-sm-block">
+      <ol class="breadcrumb mb-0 small">
+        <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted">{{ current_clinic.name|default:"VISIONCARE" }}</a></li>
+        <li class="breadcrumb-item active fw-medium text-dark" aria-current="page">{{ page_breadcrumb|default:"Workspace" }}</li>
+      </ol>
+    </nav>
+  </div>
+
+  <button id="vcGlobalSearchTrigger" type="button" class="vc-global-search-trigger d-none d-md-flex">
+    <i data-lucide="search" style="width:16px;height:16px;"></i>
+    <span class="flex-grow-1 text-start small">Search patients, invoices, orders...</span>
+    <kbd class="badge bg-white text-muted border">Ctrl+K</kbd>
+  </button>
+
+  <div class="d-flex align-items-center gap-2">
+    {% if request.user|has_perm:"patients:create" %}
+      <a href="/patients/new/" class="vc-btn vc-btn-outline vc-btn-sm d-none d-xl-inline-flex">
+        <i data-lucide="user-plus" style="width:15px;height:15px;"></i>
+        <span>Add Patient</span>
+      </a>
+    {% endif %}
+    {% if request.user|has_perm:"appointments:create" %}
+      <a href="/appointments/?new=1" class="vc-btn vc-btn-primary vc-btn-sm d-none d-lg-inline-flex">
+        <i data-lucide="calendar-plus" style="width:15px;height:15px;"></i>
+        <span>New Appointment</span>
+      </a>
+    {% endif %}
+
+    <a href="/notifications/" class="vc-btn vc-btn-ghost vc-btn-sm position-relative p-2" title="Notifications" aria-label="Notifications">
+      <i data-lucide="bell" style="width:18px;height:18px;"></i>
+      {% if unread_notifications_count %}
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:10px;">
+          {{ unread_notifications_count }}
+        </span>
+      {% endif %}
+    </a>
+
+    <div class="dropdown">
+      <button class="vc-btn vc-btn-ghost vc-btn-sm dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="vc-user-avatar" style="width:30px;height:30px;font-size:11px;">{{ request.user.initials }}</span>
+        <span class="d-none d-md-inline small fw-medium">{{ request.user.display_name }}</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+        <li class="px-3 py-2 border-bottom">
+          <div class="fw-semibold small">{{ request.user.display_name }}</div>
+          <div class="text-muted" style="font-size:12px;">{{ request.user.role_name }}</div>
+        </li>
+        <li><a class="dropdown-item small" href="{% url 'accounts:profile' %}">My Profile</a></li>
+        <li><a class="dropdown-item small" href="{% url 'accounts:change_password' %}">Change Password</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="dropdown-item small text-danger">Logout</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </div>
+</header>

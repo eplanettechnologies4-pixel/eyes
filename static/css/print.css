@@ -1,0 +1,49 @@
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt !important;
+  }
+
+  .vc-sidebar,
+  .vc-topbar,
+  .no-print,
+  .vc-loading-bar,
+  .toast-container {
+    display: none !important;
+  }
+
+  .vc-main-wrapper {
+    margin-left: 0 !important;
+  }
+
+  .vc-card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  a {
+    text-decoration: none !important;
+    color: inherit !important;
+  }
+}
+
+.vc-print-sheet {
+  max-width: 210mm;
+  margin: 0 auto;
+  background: #fff;
+  padding: 20px;
+}
+
+.vc-print-sheet-80mm {
+  max-width: 80mm;
+  margin: 0 auto;
+  background: #fff;
+  padding: 10px;
+  font-size: 12px;
+}

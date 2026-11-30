@@ -1,0 +1,4 @@
+{
+  "roles": ["Admin", "Doctor", "Receptionist", "Optician", "Accountant"],
+  "note": "Role permissions are initialized per clinic via apps.accounts.services.ensure_clinic_roles"
+}

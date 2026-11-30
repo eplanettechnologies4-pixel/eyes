@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="vc-shell">
+  {% include "partials/sidebar.html" %}
+  <div class="vc-main-wrapper">
+    {% include "partials/topbar.html" %}
+    {% if APP_MODE == "demo" %}
+      <div class="px-4 py-2 bg-warning-subtle border-bottom border-warning-subtle text-warning-emphasis small d-flex align-items-center justify-content-between no-print">
+        <span><strong>Demo Mode:</strong> Fictional clinic data is loaded for evaluation and may be reset.</span>
+        <span class="badge text-bg-warning">DEMO</span>
+      </div>
+    {% endif %}
+    <main class="flex-grow-1 p-3 p-md-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <h1 class="h4 fw-semibold mb-1 text-dark">{% block page_title %}{% endblock %}</h1>
+          {% block page_subtitle %}{% endblock %}
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          {% block page_actions %}{% endblock %}
+        </div>
+      </div>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

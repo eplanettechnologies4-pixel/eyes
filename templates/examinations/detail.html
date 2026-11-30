@@ -1,0 +1,43 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Eye Examination Detail{% endblock %}
+{% block page_title %}Eye Examination: {{ exam.patient.full_name }}{% endblock %}
+{% block page_actions %}
+  <a href="/examinations/{{ exam.id }}/edit/" class="vc-btn vc-btn-outline vc-btn-sm">Edit</a>
+  <a href="/examinations/{{ exam.id }}/print/" target="_blank" class="vc-btn vc-btn-outline vc-btn-sm">Print Report</a>
+  <a href="/prescriptions/new/?patient={{ exam.patient.id }}{% if exam.visit %}&visit={{ exam.visit.id }}{% endif %}" class="vc-btn vc-btn-primary vc-btn-sm">Create Prescription</a>
+{% endblock %}
+
+{% block content %}
+<div class="vc-card mb-4">
+  <div class="row g-3 small mb-3">
+    <div class="col-md-4"><strong>Patient:</strong> <a href="/patients/{{ exam.patient.id }}/">{{ exam.patient.full_name }} ({{ exam.patient.patient_id }})</a></div>
+    <div class="col-md-4"><strong>Doctor:</strong> {{ exam.doctor.full_name }}</div>
+    <div class="col-md-4"><strong>Examined At:</strong> {{ exam.examined_at|date:"d M Y h:i A" }}</div>
+  </div>
+  <table class="table table-bordered small">
+    <thead class="table-light"><tr><th>Parameter</th><th>OD (Right Eye)</th><th>OS (Left Eye)</th></tr></thead>
+    <tbody>
+      <tr><td>UCVA / BCVA</td><td>{{ exam.od_ucva_distance|default:"-" }} / {{ exam.od_bcva|default:"-" }}</td><td>{{ exam.os_ucva_distance|default:"-" }} / {{ exam.os_bcva|default:"-" }}</td></tr>
+      <tr><td>Final Refraction</td><td>{{ exam.od_final_sph|default:"-" }} / {{ exam.od_final_cyl|default:"-" }} x {{ exam.od_final_axis|default:"-" }} (Add {{ exam.od_final_add|default:"-" }})</td><td>{{ exam.os_final_sph|default:"-" }} / {{ exam.os_final_cyl|default:"-" }} x {{ exam.os_final_axis|default:"-" }} (Add {{ exam.os_final_add|default:"-" }})</td></tr>
+      <tr><td>IOP ({{ exam.iop_method }})</td><td>{{ exam.od_iop|default:"-" }} mmHg</td><td>{{ exam.os_iop|default:"-" }} mmHg</td></tr>
+      <tr><td>Slit Lamp</td><td>{{ exam.od_slit_lamp|default:"-" }}</td><td>{{ exam.os_slit_lamp|default:"-" }}</td></tr>
+      <tr><td>Fundus</td><td>{{ exam.od_fundus|default:"-" }}</td><td>{{ exam.os_fundus|default:"-" }}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+{% if other_exams %}
+<div class="vc-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-semibold mb-0">Compare with Previous Examination</h5>
+    <select id="compareExamSelect" class="form-select form-select-sm" style="width:260px;" data-current="{{ exam.id }}">
+      {% for o in other_exams %}<option value="{{ o.id }}">{{ o.examined_at|date:"d M Y H:i" }} ({{ o.doctor.full_name }})</option>{% endfor %}
+    </select>
+  </div>
+  <div id="compareExamTable"></div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}<script type="module" src="{% static 'js/modules/examination.js' %}"></script>{% endblock %}

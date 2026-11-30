@@ -1,0 +1,14 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Payments{% endblock %}
+{% block page_title %}Payments History{% endblock %}
+{% block content %}
+<div class="vc-card mb-3">
+  <div class="row g-2">
+    <div class="col-md-5"><input id="paySearchInput" type="text" class="form-control" placeholder="Search receipt #, invoice #, patient..."></div>
+    <div class="col-md-3"><select class="form-select vc-pay-filter" data-filter="method"><option value="">All Methods</option>{% for k, v in methods %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+  </div>
+</div>
+<div class="vc-card"><div id="paymentsTableContainer"></div></div>
+{% endblock %}
+{% block extra_js %}<script type="module" src="{% static 'js/modules/billing.js' %}"></script>{% endblock %}

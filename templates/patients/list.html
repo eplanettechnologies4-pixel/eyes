@@ -1,0 +1,54 @@
+{% extends "layouts/app.html" %}
+{% load static vc_tags %}
+{% block title %}Patients{% endblock %}
+{% block page_title %}Patients Directory{% endblock %}
+{% block page_subtitle %}<p class="text-muted small mb-0">Search, register, and manage patient records and medical histories.</p>{% endblock %}
+{% block page_actions %}
+  {% if request.user|has_perm:"patients:export" %}
+    <a href="/api/v1/patients/export/" class="vc-btn vc-btn-outline vc-btn-sm"><i data-lucide="download" style="width:15px;height:15px;"></i> Export CSV</a>
+  {% endif %}
+  {% if request.user|has_perm:"patients:create" %}
+    <a href="/patients/new/" class="vc-btn vc-btn-primary vc-btn-sm"><i data-lucide="user-plus" style="width:15px;height:15px;"></i> Register Patient</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="vc-card mb-3">
+  <div class="row g-2">
+    <div class="col-md-4">
+      <input id="patientSearchInput" type="text" class="form-control" placeholder="Search by name, VC ID, phone, CNIC...">
+    </div>
+    <div class="col-md-2">
+      <select class="form-select vc-patient-filter" data-filter="gender">
+        <option value="">All Genders</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select vc-patient-filter" data-filter="doctor">
+        <option value="">All Doctors</option>
+        {% for d in doctors %}
+          <option value="{{ d.id }}">{{ d.full_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select vc-patient-filter" data-filter="status">
+        <option value="">All Statuses</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="vc-card">
+  <div id="patientsTableContainer"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/modules/patients.js' %}"></script>
+{% endblock %}

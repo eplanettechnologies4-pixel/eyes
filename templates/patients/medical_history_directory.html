@@ -1,0 +1,26 @@
+{% extends "layouts/app.html" %}
+{% block title %}Medical History Directory{% endblock %}
+{% block page_title %}Patient Medical History Directory{% endblock %}
+{% block content %}
+<div class="vc-card">
+  <div class="vc-table-wrap">
+    <table class="vc-table">
+      <thead><tr><th>Patient</th><th>Allergies</th><th>Diabetes</th><th>BP</th><th>Previous Eye Surgery</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for mh in histories %}
+          <tr>
+            <td><a href="/patients/{{ mh.patient.id }}/" class="fw-medium text-decoration-none">{{ mh.patient.full_name }}</a><div class="small text-muted">{{ mh.patient.patient_id }}</div></td>
+            <td class="text-danger fw-medium">{{ mh.allergies|default:"None" }}</td>
+            <td>{{ mh.diabetes_history|default:"-" }}</td>
+            <td>{{ mh.bp_history|default:"-" }}</td>
+            <td>{{ mh.previous_eye_surgery|default:"-" }}</td>
+            <td><a href="/patients/{{ mh.patient.id }}/edit/" class="vc-btn vc-btn-outline vc-btn-sm">Update</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center py-4 text-muted">No medical histories recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

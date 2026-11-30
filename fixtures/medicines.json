@@ -1,0 +1,14 @@
+[
+  {"name": "Systane Ultra", "generic_name": "Polyethylene Glycol / Propylene Glycol", "strength": "0.4%/0.3%", "form": "Eye Drops", "manufacturer": "Alcon", "default_dosage": "1 drop QID"},
+  {"name": "Moxigan", "generic_name": "Moxifloxacin", "strength": "0.5%", "form": "Eye Drops", "manufacturer": "Santen", "default_dosage": "1 drop TID for 7 days"},
+  {"name": "Pred Forte", "generic_name": "Prednisolone Acetate", "strength": "1%", "form": "Eye Drops", "manufacturer": "Allergan", "default_dosage": "1 drop QID tapering"},
+  {"name": "Tobradex", "generic_name": "Tobramycin / Dexamethasone", "strength": "0.3%/0.1%", "form": "Eye Drops", "manufacturer": "Novartis", "default_dosage": "1 drop TID for 5 days"},
+  {"name": "Timolol", "generic_name": "Timolol Maleate", "strength": "0.5%", "form": "Eye Drops", "manufacturer": "Sante", "default_dosage": "1 drop BID"},
+  {"name": "Xalatan", "generic_name": "Latanoprost", "strength": "0.005%", "form": "Eye Drops", "manufacturer": "Pfizer", "default_dosage": "1 drop at bedtime"},
+  {"name": "Olopat", "generic_name": "Olopatadine", "strength": "0.2%", "form": "Eye Drops", "manufacturer": "Barrett Hodgson", "default_dosage": "1 drop OD/BD"},
+  {"name": "Refresh Tears", "generic_name": "Carboxymethylcellulose", "strength": "0.5%", "form": "Eye Drops", "manufacturer": "Allergan", "default_dosage": "1 drop QID"},
+  {"name": "Polifax Eye Ointment", "generic_name": "Polymyxin B / Bacitracin", "strength": "10000 IU", "form": "Eye Ointment", "manufacturer": "GSK", "default_dosage": "Apply at bedtime"},
+  {"name": "Nevanac", "generic_name": "Nepafenac", "strength": "0.1%", "form": "Eye Drops", "manufacturer": "Novartis", "default_dosage": "1 drop TID"},
+  {"name": "Diamox", "generic_name": "Acetazolamide", "strength": "250mg", "form": "Tablet", "manufacturer": "Wyeth", "default_dosage": "1 tab BID"},
+  {"name": "Ocuvite Lutein", "generic_name": "Lutein + Multivitamins", "strength": "6mg", "form": "Capsule", "manufacturer": "Bausch & Lomb", "default_dosage": "1 cap OD"}
+]

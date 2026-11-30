@@ -1,0 +1,53 @@
+{% extends "layouts/app.html" %}
+{% load vc_tags %}
+{% block title %}Frames & Lenses{% endblock %}
+{% block page_title %}Optical Catalog (Frames &amp; Lenses){% endblock %}
+{% block page_actions %}<a href="/inventory/" class="vc-btn vc-btn-outline vc-btn-sm">Manage Stock in Inventory</a>{% endblock %}
+
+{% block content %}
+<div class="vc-card mb-4">
+  <h5 class="fw-semibold mb-3">Frames ({{ frames.count }})</h5>
+  <div class="vc-table-wrap">
+    <table class="vc-table">
+      <thead><tr><th>SKU</th><th>Frame</th><th>Brand</th><th>Type / Material</th><th>Sale Price</th><th>Stock</th></tr></thead>
+      <tbody>
+        {% for f in frames %}
+          <tr>
+            <td class="fw-semibold"><a href="/inventory/{{ f.id }}/" class="text-decoration-none">{{ f.sku }}</a></td>
+            <td>{{ f.name }}</td>
+            <td>{{ f.brand }}</td>
+            <td>{{ f.frame_detail.frame_type|default:"-" }} / {{ f.frame_detail.material|default:"-" }} ({{ f.frame_detail.color|default:"-" }})</td>
+            <td class="tabular-nums">{{ f.sale_price|pkr }}</td>
+            <td><span class="vc-badge {% if f.stock_quantity <= f.minimum_stock %}vc-badge-danger{% else %}vc-badge-success{% endif %}">{{ f.stock_quantity }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center py-4 text-muted">No frames found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="vc-card">
+  <h5 class="fw-semibold mb-3">Spectacle Lenses ({{ lenses.count }})</h5>
+  <div class="vc-table-wrap">
+    <table class="vc-table">
+      <thead><tr><th>SKU</th><th>Lens Name</th><th>Type / Index</th><th>Coating</th><th>Sale Price</th><th>Stock</th></tr></thead>
+      <tbody>
+        {% for l in lenses %}
+          <tr>
+            <td class="fw-semibold"><a href="/inventory/{{ l.id }}/" class="text-decoration-none">{{ l.sku }}</a></td>
+            <td>{{ l.name }}</td>
+            <td>{{ l.lens_detail.lens_type|default:"-" }} ({{ l.lens_detail.index|default:"-" }})</td>
+            <td>{{ l.lens_detail.coating|default:"-" }}</td>
+            <td class="tabular-nums">{{ l.sale_price|pkr }}</td>
+            <td><span class="vc-badge {% if l.stock_quantity <= l.minimum_stock %}vc-badge-danger{% else %}vc-badge-success{% endif %}">{{ l.stock_quantity }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center py-4 text-muted">No lenses found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
